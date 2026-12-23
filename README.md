@@ -1,4 +1,4 @@
-# MSI Lab · PWA v0.5.0
+# MSI Lab · PWA v0.6.0
 Cuaderno local de valoración y contraste de hipótesis **funcionales**, inspirado en el marco de las alteraciones del movimiento (MSI) de Shirley Sahrmann. Prototipo experimental personal. No diagnostica lesiones, no sustituye evaluación sanitaria y no se ha validado para decisiones clínicas.
 
 ## Módulos de esta edición
@@ -38,7 +38,7 @@ Flexión, extensión, rotación, rotación-flexión y rotación-extensión. Camb
 | Escapular | Rotación inferior; depresión; abducción; aleteo/inclinación | 264–271 |
 | Glenohumeral | Deslizamiento anterior y superior; rotación medial; hipomovilidad glenohumeral | 272–279 |
 
-Todos los módulos incluyen contexto, cribado de seguridad, índice de maniobras, registro primario, indicios directos/indirectos, síntomas, retest por componente, comparación y guía de exploración pendiente. Cada maniobra incluye ayuda con posición, ejecución abreviada, observaciones, modificaciones, referencias de páginas. En v0.5 se retiran los dibujos propios: se ofrece un catálogo audiovisual público editable, inicialmente vacío. Las pruebas pasivas y accesorias son solo registros de valoraciones cualificadas cuando están indicadas; no se enseñan movilizaciones ni maniobras de inestabilidad.
+Todos los módulos incluyen contexto, cribado de seguridad, índice de maniobras, registro primario, indicios directos/indirectos, síntomas, retest por componente, comparación y guía de exploración pendiente. Cada maniobra incluye ayuda con posición, ejecución abreviada, observaciones, modificaciones, referencias de páginas. Desde v0.5 se han retirado los dibujos propios; la versión 0.6 incluye un catálogo audiovisual público editable y fotografías con licencia abierta. Las pruebas pasivas y accesorias son solo registros de valoraciones cualificadas cuando están indicadas; no se enseñan movilizaciones ni maniobras de inestabilidad.
 
 ## Cómo usar
 1. Elegir región. En cadera y hombro, seleccionar derecha o izquierda.
@@ -77,12 +77,12 @@ node audit/run.mjs
 node audit/run-external.mjs
 node audit/run-regional.mjs
 ```
-72 pruebas automatizadas de lógica, seguridad, lateralidad, retests, protocolos, catálogo audiovisual y caché. Dos smoke tests simulados de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, registro de ambos tipos y ayudas. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
+74 pruebas automatizadas de lógica, seguridad, lateralidad, retests, protocolos, catálogo audiovisual y caché. Las comprobaciones simuladas de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, ayudas fotográficas, catálogo importado, edición y exportación de referencias. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
 La auditoría externa lumbar (mismos datos codificados en 0.3.0) conserva 2 coincidencias provisionales, 1 discordancia y 1 no concluyente; 2 controles de seguridad bloqueados. No se han ajustado reglas para obtener 4/4. Los 5 casos del libro lumbar clasificables conservan salida orientativa coincidente y el caso con trauma queda bloqueado.
 En los cuatro casos nuevos reconstruidos del libro, 1 coincidencia orientativa y 3 no concluyentes. No es una muestra independiente ni una validación clínica. Consulta AUDITORIA.md y los registros íntegros de `audit/`.
 
 ## Fuentes
-- Sahrmann, S. (2005). Diagnóstico y tratamiento de las alteraciones del movimiento. Paidotribo. Ed. original 2002. Capítulos 3–6. Solo se incluyen explicaciones y esquemas originales; consultar el libro.
+- Sahrmann, S. (2005). Diagnóstico y tratamiento de las alteraciones del movimiento. Paidotribo. Ed. original 2002. Capítulos 3–6. Solo se incluyen explicaciones originales; consultar el libro. Las fotografías proceden de otras fuentes y tienen sus propias licencias.
 - Sahrmann, Azevedo & Van Dillen (2017). Diagnosis and treatment of movement system impairment syndromes. Braz J Phys Ther, 21(6), 391–399. https://doi.org/10.1016/j.bjpt.2017.08.001.
 - Seguridad lumbar: https://www.nice.org.uk/guidance/ng59/chapter/recommendations
 - Seguridad cadera: https://www.nhs.uk/symptoms/hip-pain/ y https://www.nhs.uk/conditions/broken-hip/
@@ -97,8 +97,18 @@ En los cuatro casos nuevos reconstruidos del libro, 1 coincidencia orientativa y
 3. Guarda en borrador y prueba el reproductor. Repite con las demás maniobras. Los borradores se mantienen en memoria durante la sesión; no cambian el sitio publicado. Evita recargar antes de descargar el catálogo.
 4. En Protocolo, pulsa Descargar videos.json. Sube ese archivo, reemplazando el existente en la raíz del repositorio MSI, y confirma el commit en la rama que publica GitHub Pages. Solo usuarios con permisos de escritura pueden publicar. La app no pide credenciales ni tokens.
 5. Tras el despliegue, recarga la app. Cada dispositivo obtiene el catálogo publicado desde GitHub Pages; si está sin conexión, conserva la última copia cacheada. Si vas a editar, hazlo con conexión y sobre la última versión publicada para evitar sobreescribir cambios de otra persona.
-6. Si actualizas el código en futuras versiones, conserva tu videos.json existente en lugar de reemplazarlo por el catálogo vacío de un paquete nuevo.
+6. Si actualizas el código en futuras versiones, haz una copia de tu videos.json existente: la versión 0.6 trae un catálogo inicialmente poblado; si ya tenías referencias adicionales, habrá que conservarlas al combinar ambas versiones.
 
-Los enlaces y los intervalos son públicos. No añadas vídeos privados de pacientes ni información identificativa. El archivo de catálogo no contiene expedientes, ni accede a IndexedDB. El reproductor se carga solo al pulsar Reproducir; necesita conexión, y algunos vídeos pueden impedir la inserción. El inicio es aproximado por los fotogramas clave de YouTube. Los protocolos escritos y el algoritmo permanecen disponibles sin conexión. El enlace externo no limita el final.
+Los enlaces y los intervalos son públicos. No añadas vídeos privados de pacientes ni información identificativa. El archivo de catálogo no contiene expedientes, ni accede al almacenamiento clínico. El reproductor se carga solo al pulsar Reproducir; necesita conexión, y algunos vídeos pueden impedir la inserción. El inicio es aproximado por los fotogramas clave de YouTube. Los protocolos escritos y el algoritmo permanecen disponibles sin conexión. El enlace externo no limita el final.
 
 Al actualizar desde v0.4, puedes eliminar del repositorio la carpeta assets/ de dibujos generados; ya no se usa ni se incluye en el paquete. Conserva los iconos de aplicación, el manifiesto y tus valoraciones locales. El service worker elimina las cachés antiguas. Esta actualización no cambia las reglas clínicas ni añade una nueva validación clínica.
+
+
+## v0.6 — Referencias importadas y fotografías
+- Se importaron los 23 intervalos facilitados en el Excel de referencias: 21 intervalos distintos distribuidos en 33 asociaciones de pruebas/modificaciones y 2 intervalos complementarios en Protocolo.
+- Se cubren los 18 movimientos primarios lumbares, con un vídeo adicional para la comparación de pie contra la pared. Se reutilizan 12 asociaciones de cadera y 2 de hombro cuando el movimiento de referencia corresponde al catálogo.
+- La flexión bilateral activa y pasiva son dos vídeos separados. El fragmento de balanceo hacia delante en cuadrupedia es muy breve (0:06–0:07): se sugiere reproducir más despacio.
+- Diez archivos fotográficos con licencia CC BY 4.0 en ocho ayudas de alineación; se ven y amplían desde la (i). Consulta PHOTO_CREDITS.md y los créditos que acompañan cada fotografía. No se distribuyen las dos imágenes del Excel cuya licencia se desconoce.
+- Las fotografías son ejemplos de posición o referencias anatómicas, no normas ni grados diagnósticos. Algunas modificaciones específicas aún carecen de su propio vídeo o fotografía. La cadera y el hombro tienen cobertura audiovisual parcial.
+- Los vídeos se insertan como reproductor de YouTube bajo demanda, no se descargan ni se redistribuyen. Se comprobaron los IDs, intervalos y asociaciones con los datos aportados, pero no se verificó la reproducción real ni el contenido de cada segmento.
+- Las reglas de decisión clínica son idénticas a v0.5.0; esta actualización no es una validación clínica.

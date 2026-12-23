@@ -1,4 +1,176 @@
 {
   "schema": 1,
-  "clips": {}
+  "clips": {
+    "lumbar|standalign|mod|": {
+      "id": "_qUun9gEgbQ",
+      "start": 0,
+      "end": 6,
+      "note": "Ejemplo de comparación de pie con apoyo contra pared; no identifica por sí solo una corrección direccional."
+    },
+    "lumbar|forward|primary|": {
+      "id": "JX9PnwibEGg",
+      "start": 71,
+      "end": 83
+    },
+    "lumbar|return|primary|": {
+      "id": "JX9PnwibEGg",
+      "start": 83,
+      "end": 89
+    },
+    "lumbar|sidebend|primary|": {
+      "id": "Nbn2Yz52MVM",
+      "start": 30,
+      "end": 35
+    },
+    "lumbar|trunkrot|primary|": {
+      "id": "Hb7lvyC6Y3M",
+      "start": 28,
+      "end": 40
+    },
+    "lumbar|stance|primary|": {
+      "id": "eSADO6mPLqs",
+      "start": 12,
+      "end": 20
+    },
+    "hip|hstance|primary|": {
+      "id": "eSADO6mPLqs",
+      "start": 12,
+      "end": 20
+    },
+    "lumbar|supine|primary|": {
+      "id": "jm-6TAiaN2k",
+      "start": 0,
+      "end": 7
+    },
+    "hip|hflex|primary|": {
+      "id": "jm-6TAiaN2k",
+      "start": 0,
+      "end": 7
+    },
+    "lumbar|fallout|primary|": {
+      "id": "0LXjBitPq5M",
+      "start": 90,
+      "end": 97
+    },
+    "hip|hfallout|primary|": {
+      "id": "0LXjBitPq5M",
+      "start": 90,
+      "end": 97
+    },
+    "hip|hslrpassive|primary|": {
+      "id": "9ulTens_-7Q",
+      "start": 145,
+      "end": 160
+    },
+    "lumbar|doublehip|primary|": {
+      "id": "jBSStZydLn8",
+      "start": 4,
+      "end": 10,
+      "note": "Correspondencia activa/pasiva confirmada por el autor del Excel; verifica la técnica antes de usarla."
+    },
+    "lumbar|doublehippassive|primary|": {
+      "id": "JB9CODYnFVE",
+      "start": 10,
+      "end": 30,
+      "note": "Correspondencia activa/pasiva confirmada por el autor del Excel; verifica la técnica antes de usarla."
+    },
+    "shoulder|ssupflex|primary|": {
+      "id": "2Y8tQYO8Wl8",
+      "start": 2,
+      "end": 10
+    },
+    "lumbar|sidehip|primary|": {
+      "id": "D2b3kscxbbg",
+      "start": 37,
+      "end": 42
+    },
+    "hip|hsideer|primary|": {
+      "id": "D2b3kscxbbg",
+      "start": 37,
+      "end": 42
+    },
+    "lumbar|sideabd|primary|": {
+      "id": "g9FtnmsIYgI",
+      "start": 12,
+      "end": 25
+    },
+    "hip|hsideabd|primary|": {
+      "id": "g9FtnmsIYgI",
+      "start": 12,
+      "end": 25
+    },
+    "lumbar|proneknee|primary|": {
+      "id": "_smVbK5l1CQ",
+      "start": 6,
+      "end": 10
+    },
+    "hip|hproneknee|primary|": {
+      "id": "_smVbK5l1CQ",
+      "start": 6,
+      "end": 10
+    },
+    "lumbar|pronerot|primary|": {
+      "id": "Kbx5soJUlvM",
+      "start": 215,
+      "end": 230
+    },
+    "hip|hpronerotIR|primary|": {
+      "id": "Kbx5soJUlvM",
+      "start": 215,
+      "end": 230,
+      "note": "Fragmento compartido de rotación en prono. Distingue el sentido antes de registrarlo."
+    },
+    "hip|hpronerotER|primary|": {
+      "id": "Kbx5soJUlvM",
+      "start": 215,
+      "end": 230,
+      "note": "Fragmento compartido de rotación en prono. Distingue el sentido antes de registrarlo."
+    },
+    "lumbar|pronehip|primary|": {
+      "id": "rc6eqav8keA",
+      "start": 18,
+      "end": 26
+    },
+    "hip|hproneext|primary|": {
+      "id": "rc6eqav8keA",
+      "start": 18,
+      "end": 26
+    },
+    "lumbar|rockback|primary|": {
+      "id": "yhKhlX9UsaY",
+      "start": 4,
+      "end": 6
+    },
+    "hip|hrockback|primary|": {
+      "id": "yhKhlX9UsaY",
+      "start": 4,
+      "end": 6
+    },
+    "shoulder|squad|primary|": {
+      "id": "yhKhlX9UsaY",
+      "start": 4,
+      "end": 6
+    },
+    "lumbar|rockforward|primary|": {
+      "id": "yhKhlX9UsaY",
+      "start": 6,
+      "end": 7,
+      "note": "Muy breve (1 s). Selecciona velocidad 0,25× en el reproductor si está disponible; puedes abrirlo en YouTube para revisar el movimiento."
+    },
+    "lumbar|arm|primary|": {
+      "id": "dWjyDAWcYnc",
+      "start": 21,
+      "end": 33
+    },
+    "lumbar|knee|primary|": {
+      "id": "HB0hHrXwImI",
+      "start": 7,
+      "end": 11
+    },
+    "hip|hknee|primary|": {
+      "id": "HB0hHrXwImI",
+      "start": 7,
+      "end": 11
+    }
+  }
 }

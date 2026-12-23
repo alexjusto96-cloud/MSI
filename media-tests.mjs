@@ -33,3 +33,38 @@ test('catalog rejects invalid keys and unsafe clips, canonicalizes data and keep
  assert.match(embedUrl(clip),/youtube-nocookie.com\/embed\/abcdefghijk\?start=1&end=20/);
  assert.equal(watchUrl(clip),'https://www.youtube.com/watch?v=abcdefghijk&t=1s');
 });
+
+test('published catalogue imports all 18 lumbar dynamic tests and the supported standing modification',async()=>{
+ const fs=await import('node:fs/promises');
+ const v=validateCatalog(JSON.parse(await fs.readFile(new URL('./videos.json',import.meta.url))));
+ const photos=(await import('./photos.js')).photoGroups;
+ const lumbar=modules.lumbar.tests.filter(t=>!photos[clipKey('lumbar',t.id,'primary')]);
+ assert.equal(lumbar.length,18);
+ for(const t of lumbar)assert.ok(v.clips[clipKey('lumbar',t.id,'primary')],t.id);
+ assert.equal(Object.keys(v.clips).length,33);
+ assert.deepEqual(v.clips['lumbar|forward|primary|'],{id:'JX9PnwibEGg',start:71,end:83});
+ assert.deepEqual(v.clips['lumbar|return|primary|'],{id:'JX9PnwibEGg',start:83,end:89});
+ assert.equal(v.clips['lumbar|doublehip|primary|'].id,'jBSStZydLn8');
+ assert.equal(v.clips['lumbar|doublehippassive|primary|'].id,'JB9CODYnFVE');
+ assert.equal(v.clips['lumbar|pronerot|primary|'].start,215);
+ assert.equal(v.clips['lumbar|rockforward|primary|'].start,6);
+ assert.equal(v.clips['lumbar|rockforward|primary|'].end,7);
+ assert.match(v.clips['lumbar|rockforward|primary|'].note,/0,25/);
+ assert.equal(v.clips['lumbar|standalign|mod|'].end,6);
+ const {extras}=await import('./extra-videos.js');
+ assert.deepEqual(extras.map(x=>[x.start,x.end]),[[30,35],[49,63]]);
+ assert.equal(new Set([...Object.values(v.clips),...extras].map(x=>[x.id,x.start,x.end].join('|'))).size,23);
+ assert.equal(Math.max(...Object.values(v.clips).map(x=>x.end)),230);
+});
+test('photo assets are valid, credited and precached; static photographs do not change clinical records',async()=>{
+ const fs=await import('node:fs/promises');
+ const {photoGroups,photoFiles}=await import('./photos.js');
+ const sw=await fs.readFile(new URL('./sw.js',import.meta.url),'utf8');
+ for(const [key,g] of Object.entries(photoGroups)){
+  assert.ok(keyDetails(key));assert.equal(g.source.license,'CC BY 4.0');assert.match(g.source.url,/^https:\/\/doi\.org\//);assert.ok(g.source.credit);
+  for(const image of g.images)assert.ok(image.caption);
+ }
+ assert.equal(photoFiles.length,10);
+ for(const f of photoFiles){const bytes=await fs.readFile(new URL('./photos/'+f,import.meta.url));assert.ok(bytes.length>1000);assert.ok(sw.includes('./photos/'+f));}
+ assert.ok(sw.includes('./photos.js'));assert.ok(sw.includes('./extra-videos.js'));assert.ok(!sw.includes('./assets/'));
+});

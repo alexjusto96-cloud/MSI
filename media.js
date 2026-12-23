@@ -53,6 +53,7 @@ export function validateCatalog(data){
  for(const [key,c] of entries){
   if(!keyDetails(key)||!c||typeof c.id!=='string'||!ID.test(c.id)||!Number.isInteger(c.start)||!Number.isInteger(c.end)||c.start<0||c.end>86400||c.end<=c.start)throw Error('Entrada de vídeo no válida: '+key);
   clips[key]={id:c.id,start:c.start,end:c.end};
+  if(typeof c.note==='string'&&c.note.trim())clips[key].note=c.note.trim().slice(0,350);
  }
  return {schema:1,clips};
 }
