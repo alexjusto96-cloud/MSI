@@ -1,4 +1,4 @@
-# MSI Lab · v0.2.0
+# MSI Lab · v0.2.1
 
 Prototipo experimental de registro y razonamiento sobre alteraciones del movimiento. Región lumbar; marco MSI de Shirley Sahrmann. No proporciona diagnóstico médico, pronóstico de lesión ni una indicación de tratamiento.
 
@@ -11,6 +11,12 @@ Prototipo experimental de registro y razonamiento sobre alteraciones del movimie
 5. La base IndexedDB y su esquema se mantienen. Los retests v0.1 se leen como un registro individual; no se elimina información. Los casos previos se interpretan con las reglas actuales y se conserva la versión original de creación. Los resultados pueden cambiar al actualizar reglas. No hay sincronización entre dispositivos.
 
 No incluye los PDF originales ni material editorial. La publicación del código fuente no implica que la app tenga autenticación ni que los datos estén cifrados. Usa exclusivamente casos ficticios durante esta fase.
+
+## Actualización v0.2.1
+- Clarifica las cinco opciones de respuesta sintomática con ejemplos y ayuda contextual. 0 → 0 significa ausencia antes y durante; si había síntoma y desaparece, selecciona disminuye/desaparece.
+- Distingue patrón direccional de movimiento fisiológico, e indica explícitamente la referencia para comparar el retest.
+- Los códigos de respuesta y el motor de reglas no cambian. Revisa manualmente los casos anteriores en que pudieras haber interpretado «Sin síntomas habituales» como desaparición del síntoma. No se modifica de forma automática ningún registro.
+- Para actualizar desde v0.2, sustituye app.js, protocol.js, styles.css, index.html, sw.js, package.json, README.md y ui-smoke.mjs; las imágenes no han cambiado.
 
 ## Novedades v0.2
 

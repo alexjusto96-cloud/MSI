@@ -1,1 +1,1 @@
-{"name":"msi-lab","version":"0.2.0","private":true,"type":"module","scripts":{"test":"node --test tests.mjs && node ui-smoke.mjs","start":"python3 -m http.server 8080"}}
+{"name":"msi-lab","version":"0.2.1","private":true,"type":"module","scripts":{"test":"node --test tests.mjs && node ui-smoke.mjs","start":"python3 -m http.server 8080"}}

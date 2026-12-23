@@ -1,5 +1,5 @@
 /* Adaptación original; no es una transcripción ni un algoritmo MSI validado. */
-export const VERSION='0.2.0';
+export const VERSION='0.2.1';
 export const directions={F:'Flexión',E:'Extensión',R:'Rotación / componente asimétrico'};
 export const patterns={F:'Flexión lumbar',E:'Extensión lumbar',R:'Rotación lumbar',FR:'Rotación–flexión lumbar',ER:'Rotación–extensión lumbar'};
 export const flags=[
@@ -32,8 +32,15 @@ test('sideabd','Decúbito lateral','Abducción de cadera','Registrar una elevaci
 test('rockforward','Cuadrupedia','Desplazamiento hacia delante','Registrar un desplazamiento anterior suave desde cuadrupedia.','Observar cambios lumbares, especialmente extensión localizada durante el gesto.',['E'],'326–327')
 ];
 export const trials=tests.flatMap(t=>t.side?['D','I'].map(side=>({...t,key:t.id+side,side})): [{...t,key:t.id,side:''}]);
-export const symptoms={worse:'Reproduce / aumenta síntoma habitual',same:'Sin cambio',none:'Sin síntomas habituales',better:'Disminuye síntoma habitual',unclear:'No interpretable'};
-export const retests={better:'Disminuye / desaparece síntoma habitual',same:'Sin cambio',worse:'Empeora',unclear:'No interpretable',skip:'No realizado'};
+export const symptoms={worse:'Aparece o aumenta el síntoma habitual',same:'El síntoma habitual permanece igual',none:'No aparece el síntoma habitual (0 → 0)',better:'Disminuye o desaparece el síntoma habitual',unclear:'Respuesta dudosa o diferente'};
+export const symptomExamples={
+ worse:'0 → 4, o 2 → 5: aparece o aumenta la molestia que ya conoce.',
+ same:'3 → 3: existía antes y no cambia.',
+ none:'0 → 0: no estaba presente justo antes y tampoco aparece.',
+ better:'4 → 1, o 4 → 0: existía antes y se reduce o desaparece.',
+ unclear:'No puede compararse, no se identifica o aparece una molestia diferente.'
+};
+export const retests={better:'Disminuye o desaparece el síntoma habitual',same:'El síntoma habitual permanece igual',worse:'Aumenta el síntoma habitual',unclear:'Respuesta dudosa o diferente',skip:'No realizado'};
 export function safety(c){
  if(c.flags?.ces==='yes'||c.flags?.neu==='yes')return 'emergency';
  if(flags.some(f=>c.flags?.[f.id]==='yes'))return 'review';
