@@ -171,6 +171,16 @@
       "id": "HB0hHrXwImI",
       "start": 7,
       "end": 11
+    },
+    "lumbar|hipflexlength|primary|": {
+      "id": "72g66eJzRKs",
+      "start": 30,
+      "end": 35
+    },
+    "lumbar|sideadd|primary|": {
+      "id": "Amjv6FzDeLE",
+      "start": 49,
+      "end": 63
     }
   }
 }

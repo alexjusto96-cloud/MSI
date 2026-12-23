@@ -1,14 +1,14 @@
-# MSI Lab · PWA v0.7.0
+# MSI Lab · PWA v0.8.0
 Cuaderno local de valoración y contraste de hipótesis **funcionales**, inspirado en el marco de las alteraciones del movimiento (MSI) de Shirley Sahrmann. Prototipo experimental personal. No diagnostica lesiones, no sustituye evaluación sanitaria y no se ha validado para decisiones clínicas.
 
 ## Módulos de esta edición
 La edición española de 2005 suministrada contiene tres capítulos de clasificación regional:
 | Módulo | Maniobras | Registros por valoración | Hipótesis | Referencia impresa |
 |---|---:|---:|---:|---|
-| Columna lumbar | 23 | 35 (incluye pruebas por lado) | 5 | cap. 3 pp.55–127; cap.6 |
+| Columna lumbar | 25 | 39 (incluye pruebas por lado) | 5 | cap. 3 pp.55–127; cap.6 |
 | Cadera | 21 | 21 por lado | 11 | cap.4 pp.129–207; cap.6 |
 | Hombro/cintura escapular | 19 | 19 por lado | 8 | cap.5 pp.209–279; cap.6 |
-| Total de catálogo | 63 | 75 al explorar lumbar y una cadera y un hombro | 24 | |
+| Total de catálogo | 65 | 79 al explorar lumbar y una cadera y un hombro | 24 | |
 
 Los protocolos son selecciones abreviadas y adaptaciones de registro, no una reproducción exacta de cada prueba, tabla ni ilustración del original. Cadera y hombro se registran en expedientes separados por lado; abre otra valoración para el lado contrario. Cervical, rodilla, pie/tobillo y codo/mano **no tienen módulos diagnósticos independientes en este libro**; necesitarían el marco de otra fuente, como el segundo libro de Sahrmann. No se inventan categorías.
 
@@ -51,7 +51,7 @@ Todos los módulos incluyen contexto, cribado de seguridad, índice de maniobras
 ### Reglas del prototipo
 Los umbrales son heurísticas de esta aplicación, no una escala de Sahrmann validada. No se asignan probabilidades.
 - Directo: solo alteración de un movimiento fisiológico realmente observado en la región/lado. Una postura o una compensación no demuestran causalidad.
-- La corroboración provisional exige dos familias/tipos de tareas independientes y un retest comparable favorable de la dirección aislada, o corrección conjunta comparable en un patrón combinado con los componentes observados en la misma tarea pertinente. No se suman automáticamente ambos lados o variantes de una misma tarea. Los hallazgos indirectos no se convierten en confirmación.
+- La corroboración de un componente exige dos familias/tipos de tareas independientes y un retest comparable favorable de la dirección aislada, o corrección conjunta comparable en un patrón combinado con los componentes observados en la misma tarea pertinente. No se suman automáticamente ambos lados o variantes de una misma tarea. Los hallazgos indirectos no se convierten en confirmación. En lumbar, el resultado provisional exige además la comparación parcial de v0.8 descrita abajo.
 - Un componente repetido y sintomático sin corrección comparable puede orientar, pero no confirmar. Hallazgos aislados/asintomáticos solo se muestran como observación.
 - La prueba de primaria se compara con síntoma familiar inmediatamente previo. 0→0 es ausencia; 4→0 es disminución; dolor presente sin basal conocido permite registrar la comparación posterior, no se registra como empeoramiento automático. La distribución y persistencia se documentan sin puntuar. Valoración de seguridad siempre independiente.
 - Cadera/hombro: los deslizamientos accesorios son indirectos aunque por error se seleccione base directa. La hipomovilidad de cadera requiere datos pasivos cualificados; glenohumeral requiere limitación activa/pasiva en dos planos. No se infiere lesión labral, capsulitis, pinzamiento, neuropatía, tendinopatía, ni otro diagnóstico tisular. Corroborar una estrategia observable (p. ej. aducción) no demuestra la causa del dolor.
@@ -59,8 +59,8 @@ Los umbrales son heurísticas de esta aplicación, no una escala de Sahrmann val
 - Los módulos extras incluyen cribado específico de cadera (incapacidad de carga, dolor súbito severo, fiebre/calor, sospecha de lesión ósea o cirugía) y hombro (sospecha cardiopulmonar, dolor súbito severo, deformidad, déficit o fiebre, cirugía/trauma). No exhaustivo. Si existen banderas de emergencia, no continuar.
 
 ## Instalación / GitHub Pages
-**Primero exporta una copia JSON desde la versión anterior** (Datos > Exportar JSON). Conserva tu repo y dirección. Descomprime este paquete y sube/reemplaza los archivos dentro de la raíz del repositorio MSI, **no la carpeta contenedora ni un ZIP dentro del repo**. Mantén activado Pages en la misma rama y directorio que ya utilizas. Espera al despliegue. Carga la app en línea; si ves 0.3.0, recarga la página y, si hace falta, cierra las pestañas de la PWA y vuelve a abrirla. La caché del service worker cambia a `msilab-v0.4.0`.
-No borres los datos locales del sitio al actualizar. La base IndexedDB previa `msi-lab-local` y el almacén `state` se conservan; valoraciones sin región se interpretan como lumbar. La nueva prueba lumbar puede hacer que una valoración antes completa muestre un registro adicional pendiente. Las valoraciones de v0.4.0 de cadera/hombro no son compatibles con una versión anterior que no conoce esos módulos; conserva la copia anterior. El importador añade IDs nuevos y no sobrescribe existentes. No requiere cuenta y no envía datos al servidor. Puede funcionar sin conexión después de la carga e instalación correctas del service worker; la actualización efectiva necesita conexión.
+**Primero exporta una copia JSON desde la versión anterior** (Datos > Exportar JSON). Conserva tu repo y dirección. Descomprime este paquete y sube/reemplaza los archivos dentro de la raíz del repositorio MSI, **no la carpeta contenedora ni un ZIP dentro del repo**. Mantén activado Pages en la misma rama y directorio que ya utilizas. Espera al despliegue. Carga la app en línea; si ves una versión anterior, recarga la página y, si hace falta, cierra las pestañas de la PWA y vuelve a abrirla. La caché del service worker cambia a `msilab-v0.8.0`.
+No borres los datos locales del sitio al actualizar. La base IndexedDB previa `msi-lab-local` y el almacén `state` se conservan; valoraciones sin región se interpretan como lumbar. Las nuevas pruebas lumbares pueden hacer que una valoración antes completa muestre cuatro registros adicionales pendientes. Las valoraciones de v0.4.0 de cadera/hombro no son compatibles con una versión anterior que no conoce esos módulos; conserva la copia anterior. El importador añade IDs nuevos y no sobrescribe existentes. No requiere cuenta y no envía datos al servidor. Puede funcionar sin conexión después de la carga e instalación correctas del service worker; la actualización efectiva necesita conexión.
 
 En local, con Python 3 (no abrir index.html como file://):
 ```sh
@@ -77,8 +77,8 @@ node audit/run.mjs
 node audit/run-external.mjs
 node audit/run-regional.mjs
 ```
-80 pruebas automatizadas de lógica, seguridad, lateralidad, retests, protocolos, catálogo audiovisual y caché. Las comprobaciones simuladas de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, ayudas fotográficas, catálogo importado, edición y exportación de referencias. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
-La auditoría externa lumbar (mismos datos codificados en 0.3.0) conserva 2 coincidencias provisionales, 1 discordancia y 1 no concluyente; 2 controles de seguridad bloqueados. No se han ajustado reglas para obtener 4/4. Los 5 casos del libro lumbar clasificables conservan salida orientativa coincidente y el caso con trauma queda bloqueado.
+93 pruebas automatizadas de lógica, seguridad, lateralidad, retests, protocolos, catálogo audiovisual y caché. Las comprobaciones simuladas de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, ayudas fotográficas, catálogo importado, edición y exportación de referencias. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
+La auditoría externa lumbar (mismos datos codificados en 0.3.0) conserva 2 coincidencias provisionales, 1 discordancia orientativa y 1 no concluyente; 2 controles de seguridad bloqueados. No se han ajustado reglas para obtener 4/4. Los 5 casos del libro lumbar clasificables conservan salida orientativa coincidente y el caso con trauma queda bloqueado.
 En los cuatro casos nuevos reconstruidos del libro, 1 coincidencia orientativa y 3 no concluyentes. No es una muestra independiente ni una validación clínica. Consulta AUDITORIA.md y los registros íntegros de `audit/`.
 
 ## Fuentes
@@ -123,3 +123,11 @@ Se puede anotar asimetrías cualitativas y grados D/I opcionales, con notas de s
 Las fotos de la valoración se incorporan como JPEG redimensionado local (hasta tres por prueba, veinte por valoración). No se vuelcan a videos.json, GitHub ni YouTube. Se incluyen en las copias JSON no cifradas. No usar caras, identificadores ni imágenes reales sin gestionar consentimiento, privacidad y seguridad. Las fotografías ilustrativas de licencia abierta siguen integradas en photos.js, sin depender de un directorio remoto.
 
 Las 24 hipótesis tienen una explicación anatómica y biomecánica opcional; no se identifican lesiones a partir de un patrón. Se realizó una revisión parcial de fidelidad de los apéndices y algunos criterios del capítulo 6: véase FIDELIDAD_v07.md. Los hallazgos del libro incluidos en los detalles son descriptivos, no nuevos criterios automáticos de clasificación. La regla de dos familias y demás heurísticas clínicas no han sido revalidadas. No se amplían las descripciones de los protocolos. Se mantienen los vídeos y créditos originales.
+
+
+## v0.8 — Auditoría de fidelidad lumbar
+- Se mapean las 25 maniobras lumbares (39 registros) con las páginas y límites de la fuente en `lumbar-source.js` y `FIDELIDAD_LUMBAR_v08.md`. Se incorporan como maniobras independientes la valoración de longitud de flexores y la aducción lateral, con los dos fragmentos que antes estaban sin asociar. La primera es descriptiva y no puntúa; la segunda exige observación lumbar directa para el contraste de fuente.
+- El resultado lumbar muestra, en cada hipótesis, un apartado desplegable «Contraste con criterios publicados». Compara mínimos sintomáticos parcialmente representables del apéndice A de Harris-Hayes y Van Dillen (2009), no reproduce el algoritmo completo de esa publicación. La regla propia de dos familias no se presenta como criterio de Sahrmann.
+- Si faltan mínimos de provocación y corrección comparable en un movimiento fuente, o existe otro componente observado repetidamente, el motor evita reforzar una hipótesis pura: se conserva como orientación cuando proceda. No se asigna un síndrome por asimetrías, una fotografía o anotar una prueba omitida.
+- El formulario esencial sigue intacto; los nuevos hallazgos del libro son opcionales, no suman puntuación. Conserva las fotos de referencia y los datos clínicos en el dispositivo.
+- Se vuelven a ejecutar los casos codificados sin ajustar las entradas a los diagnósticos; ver audit/results-lumbar-v08.txt, audit/results-external-v08.txt, audit/results-regional-v08.txt, y los límites explicados en FIDELIDAD_LUMBAR_v08.md. Cadera y hombro mantienen sus motores previos.

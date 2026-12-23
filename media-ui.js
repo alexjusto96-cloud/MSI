@@ -17,6 +17,7 @@ export async function loadMedia(onUpdate){
  onUpdate();
 }
 function extraPanel(){
+ if(!extras.length)return '';
  return '<details class="media-extras"><summary>Referencias adicionales pendientes de incorporar al protocolo ('+extras.length+')</summary><p class="note">Se conservan los fragmentos facilitados, sin modificar las pruebas ni la clasificación.</p>'+extras.map((clip,i)=>'<div class="record"><strong>'+esc(clip.label)+'</strong><p class="note">'+esc(clip.reason)+' · '+esc(timeLabel(clip.start)+' – '+timeLabel(clip.end))+'</p>'+btn('Reproducir fragmento','media-extra:'+i)+'</div>').join('')+'</details>';
 }
 export function catalogPanel(){

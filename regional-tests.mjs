@@ -80,7 +80,7 @@ test('foreign region records do not score or change coverage',()=>{
  let c=clear(hip);put(c,'forward',['F']);put(c,'rockback',['F']);assert.equal(evaluateCase(c).complete,0);assert.equal(evaluateCase(c).kind,'insufficient')
 });
 test('present symptom allows comparison but no implicit provocation',()=>{
- let c=clear(lumbar);put(c,'standalign',['E'],{symptom:'present'});put(c,'pronealign',['E'],{symptom:'unclear',mods:[]});const e=evaluateCase(c);assert.equal(e.details.E.provoked.length,0);assert.equal(e.details.E.relieved.length,1);assert.equal(e.kind,'candidate');
+ let c=clear(lumbar);put(c,'standalign',['E'],{symptom:'present'});put(c,'pronealign',['E'],{symptom:'unclear',mods:[]});const e=evaluateCase(c);assert.equal(e.details.E.provoked.length,0);assert.equal(e.details.E.relieved.length,1);assert.equal(e.kind,'suggestive');assert.equal(e.sourceComparison.E.minimum,false);
  c.results.standalign.primaryPain=0;assert.equal(validTrial(lumbar.trials.find(t=>t.key==='standalign'),c.results.standalign),false);assert.equal(symptomHasRetest(c.results.standalign),false)
 });
 test('lumbar passive and active hip flexion are distinct records; explicit E observation is permitted',()=>{

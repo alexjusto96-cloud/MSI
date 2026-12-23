@@ -87,7 +87,7 @@ test('adverse symptom in cointervention remains visible and degrades',()=>{
 test('same as baseline permits retest only with explicit symptom presence',()=>{
  let c=fixture();let t=trials.find(x=>x.key==='sitting');observe(c,'sitting','F','same');let r=c.results.sitting;r.retestRecords=[{dirs:['F'],outcome:'better',quality:'comparable'}];
  assert.equal(validTrial(t,r),false);r.symptomPresent=true;assert.equal(validTrial(t,r),true);r.primaryPain='0';assert.equal(validTrial(t,r),false);r.primaryPain='3';assert.equal(validTrial(t,r),true);
- observe(c,'forward','F','unclear');assert.equal(evaluate(c).kind,'candidate');
+ observe(c,'forward','F','unclear');assert.equal(evaluate(c).kind,'suggestive');assert.equal(evaluate(c).sourceComparison.F.minimum,false);
 });
 test('0 to 0 must never yield a directional retest',()=>{
  let c=fixture();add(c,'forward','F');c.results.forward.symptom='none';c.results.forward.symptomPresent=true;assert.equal(validTrial(trials.find(t=>t.key==='forward'),c.results.forward),false);

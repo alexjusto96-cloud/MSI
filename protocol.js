@@ -1,5 +1,6 @@
 /* Adaptación original; no es una transcripción ni un algoritmo MSI validado. */
-export const VERSION='0.7.0';
+import {collectSourceEvidence,publicationContrast} from './lumbar-source.js';
+export const VERSION='0.8.0';
 export const directions={F:'Flexión',E:'Extensión',R:'Rotación / componente asimétrico'};
 export const patterns={F:'Flexión lumbar',E:'Extensión lumbar',R:'Rotación lumbar',FR:'Rotación–flexión lumbar',ER:'Rotación–extensión lumbar'};
 export const flags=[
@@ -29,6 +30,8 @@ test('trunkrot','Bipedestación','Rotación del tronco','Registrar el giro toler
 test('doublehip','Decúbito supino','Flexión bilateral activa de caderas','Registrar flexión simultánea de caderas con rodillas flexionadas, sin presión adicional ni forzar.','Observar si la zona lumbar entra en flexión y cuándo cambia la posición del sacro.',['F'],'292–293'),
 test('doublehippassive','Decúbito supino','Flexión bilateral pasiva de caderas','Solo si el profesional está cualificado y la movilización pasiva es apropiada, sin presión adicional ni forzar.','Distinguir flexión lumbar observada de dolor durante flexión de cadera. No equiparar al gesto activo.',['F','R'],'292–293; Van Dillen et al. 2005, tabla 5'),
 test('supinelegs','Decúbito supino','Posición de las piernas en supino','Observar la alineación lumbar con piernas apoyadas en una postura tolerada. Comparar posiciones solo si procede.','Diferenciar flexión y extensión lumbar de cambios de posición de las piernas.',['F','E'],'296–297, 339–340'),
+test('hipflexlength','Decúbito supino','Longitud de flexores de cadera','Documentar la valoración de longitud que proceda, con apoyos y tolerancia.','Registrar posición de muslo y pelvis; no inferir acortamiento ni causa lumbar solo por la postura.',['E'],'294–297',true),
+test('sideadd','Decúbito lateral','Aducción de cadera','Registrar la aducción tolerada de cadera en decúbito lateral.','Distinguir inclinación de pelvis de un movimiento lumbar comprobado.',['R'],'314–315',true),
 test('sideabd','Decúbito lateral','Abducción de cadera','Registrar una elevación lateral tolerada de la pierna superior.','Observar inclinación lateral y rotación de la pelvis durante el gesto.',['R'],'312–313',true),
 test('rockforward','Cuadrupedia','Desplazamiento hacia delante','Registrar un desplazamiento anterior suave desde cuadrupedia.','Observar cambios lumbares, especialmente extensión localizada durante el gesto.',['E'],'326–327'),
 test('standalign','Bipedestación','Alineación de pie y comparación apoyada','Registrar la postura habitual y, si procede, una posición tolerada con apoyo.','Distinguir lordosis, flexión o asimetría observadas de la respuesta al cambio de alineación; el apoyo también cambia la carga.',['F','E','R'],'90–94; 118–127; cap. 6'),
@@ -36,7 +39,7 @@ test('pronealign','Decúbito prono','Alineación en prono y apoyo','Registrar la
 test('quadalign','Cuadrupedia','Alineación inicial en cuadrupedia','Registrar la postura cómoda inicial, separada del desplazamiento anterior o posterior.','Flexión, extensión o asimetría presentes en reposo y su relación con el síntoma habitual.',['F','E','R'],'91, 108, 114; 326–327')
 ];
 // Orden de exploración por posición: observar alineación inicial antes del movimiento.
-const order=['standalign','forward','return','sidebend','trunkrot','stance','sitting','knee','supinelegs','supine','fallout','doublehip','doublehippassive','sidehip','sideabd','pronealign','proneknee','pronehip','pronerot','quadalign','rockback','rockforward','arm'];
+const order=['standalign','forward','return','sidebend','trunkrot','stance','sitting','knee','supinelegs','supine','fallout','doublehip','doublehippassive','hipflexlength','sidehip','sideabd','sideadd','pronealign','proneknee','pronehip','pronerot','quadalign','rockback','rockforward','arm'];
 tests.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 export const trials=tests.flatMap(t=>t.side?['D','I'].map(side=>({...t,key:t.id+side,side})): [{...t,key:t.id,side:''}]);
 export const symptoms={worse:'Aparece o aumenta el síntoma habitual',same:'El síntoma habitual permanece igual',none:'No aparece el síntoma habitual (0 → 0)',better:'Disminuye o desaparece el síntoma habitual',present:'Síntoma habitual presente; cambio basal desconocido',unclear:'Respuesta dudosa o diferente'};
@@ -92,6 +95,8 @@ export function evaluate(c){
  for(const t of trials){
    const r=c.results?.[t.key];if(!validTrial(t,r))continue;
    complete++;if(r.status!=='done'){omitted.push({key:t.key,name:t.name,reason:r.notes});continue;}done++;
+   // La valoración de longitud se conserva como registro descriptivo, no como criterio de síndrome.
+   if(t.id==='hipflexlength')continue;
    const key=t.name+(t.side?' · '+t.side:'');const family=t.id==='doublehippassive'?'doublehip':t.id;
    const obs=r.obs.filter(d=>details[d]),mods=getRetests(r);
    const basis=r.obsBasis||'unknown';
@@ -177,10 +182,24 @@ export function evaluate(c){
      else {kind='suggestive';label='Orientativo · '+patterns[pattern]+(discordant?' (discordancia)':'');}
    }
  }
+ const source=collectSourceEvidence(trials,c.results,validTrial,getRetests);
+ const sourceComparison=Object.fromEntries(Object.keys(patterns).map(k=>[k,publicationContrast(source,k)]));
+ // The old engine proposes hypotheses; published symptom minimums are a separate
+ // corroboration gate. Never promote merely because this partial comparison agrees.
+ if(kind==='candidate'&&pattern&&!sourceComparison[pattern].compatible){
+   kind='suggestive';label='Orientativo · '+patterns[pattern];
+   reasons.push('El contraste parcial con las reglas publicadas todavía no documenta el mínimo sintomático y una corrección comparable en un movimiento pertinente.');
+ }
+ const repeatedCompetitor=pattern&&tentative.some(d=>!pattern.includes(d)&&details[d].directDistinct>=2);
+ if(repeatedCompetitor){
+   if(kind==='candidate'){kind='suggestive';label='Orientativo · '+patterns[pattern];}
+   const alternatives=['FR','ER'].filter(k=>pattern.length===1&&k.includes(pattern)&&k.split('').some(d=>!pattern.includes(d)&&details[d].directDistinct>=2));
+   reasons.push('Otro componente aparece en al menos dos familias directas y precisa contraste; no se fuerza una etiqueta pura.'+(alternatives.length?' Contrastar también '+alternatives.map(k=>patterns[k]).join(' y ')+'.':''));
+ }
  const components=Object.entries(details).map(([key,x])=>({key,label:directions[key],state:x.supported?'corroborated':x.suggested?'orientative':x.observed.length?'observed':'unrecorded',types:x.directDistinct,observed:x.distinct,discordant:!!(x.notRelieved.length||x.adverse.length||x.historyAgainst.length),relief:x.relieved.length,provocation:x.provoked.length}));
  if(pattern&&components.some(x=>x.state==='observed'&&x.types>=2&&!pattern.includes(x.key)))reasons.push('Hay un componente observado repetidamente que aún no está corroborado. Contrástalo; no lo conviertas automáticamente en un patrón combinado.');
  if(c.mode==='asymptomatic'){kind='descriptive';label='Registro descriptivo sin síntomas';pattern=null;reasons=[];}
- return {kind,label,pattern,components,details,combined,combinedAgainst,combinedQualified,supported,suggested,tentative,complete,done,omitted,total:trials.length,reasons};
+ return {kind,label,pattern,components,details,combined,combinedAgainst,combinedQualified,supported,suggested,tentative,complete,done,omitted,total:trials.length,reasons,sourceComparison:c.mode==='asymptomatic'?null:sourceComparison};
 }
 export function newCase(mode='symptomatic'){
  return {region:'lumbar',id:crypto.randomUUID(),date:new Date().toISOString().slice(0,10),code:'',mode,context:'',baseline:'',history:{},flags:{},authorized:false,results:{},notes:'',version:VERSION};
@@ -241,6 +260,6 @@ export function patternMatrix(c){
      const x=e.details[d];if(x.suggested||x.provoked.length||x.mixed.length)against.push('Dirección competidora o componente asociado: '+directions[d]+'.');
    }
    const status=e.pattern===k&&e.kind==='candidate'?'Hipótesis provisional':e.pattern===k&&e.kind==='suggestive'?'Patrón orientativo':e.pattern===k&&e.kind==='ambiguous'?'Hipótesis en contraste':against.length?'Discordancia / alternativa':missing.length?'Evidencia insuficiente':'Requiere contraste';
-   return {key:k,name,status,support,against,missing};
+   return {key:k,name,status,support,against,missing,source:e.sourceComparison?.[k]};
  });
 }

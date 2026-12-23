@@ -34,14 +34,14 @@ test('catalog rejects invalid keys and unsafe clips, canonicalizes data and keep
  assert.equal(watchUrl(clip),'https://www.youtube.com/watch?v=abcdefghijk&t=1s');
 });
 
-test('published catalogue imports all 18 lumbar dynamic tests and the supported standing modification',async()=>{
+test('published catalogue imports all 20 lumbar dynamic tests and the supported standing modification',async()=>{
  const fs=await import('node:fs/promises');
  const v=validateCatalog(JSON.parse(await fs.readFile(new URL('./videos.json',import.meta.url))));
  const photos=(await import('./photos.js')).photoGroups;
  const lumbar=modules.lumbar.tests.filter(t=>!photos[clipKey('lumbar',t.id,'primary')]);
- assert.equal(lumbar.length,18);
+ assert.equal(lumbar.length,20);
  for(const t of lumbar)assert.ok(v.clips[clipKey('lumbar',t.id,'primary')],t.id);
- assert.equal(Object.keys(v.clips).length,33);
+ assert.equal(Object.keys(v.clips).length,35);
  assert.deepEqual(v.clips['lumbar|forward|primary|'],{id:'JX9PnwibEGg',start:71,end:83});
  assert.deepEqual(v.clips['lumbar|return|primary|'],{id:'JX9PnwibEGg',start:83,end:89});
  assert.equal(v.clips['lumbar|doublehip|primary|'].id,'jBSStZydLn8');
@@ -52,7 +52,9 @@ test('published catalogue imports all 18 lumbar dynamic tests and the supported 
  assert.match(v.clips['lumbar|rockforward|primary|'].note,/0,25/);
  assert.equal(v.clips['lumbar|standalign|mod|'].end,6);
  const {extras}=await import('./extra-videos.js');
- assert.deepEqual(extras.map(x=>[x.start,x.end]),[[30,35],[49,63]]);
+ assert.equal(extras.length,0);
+ assert.deepEqual(v.clips['lumbar|hipflexlength|primary|'],{id:'72g66eJzRKs',start:30,end:35});
+ assert.deepEqual(v.clips['lumbar|sideadd|primary|'],{id:'Amjv6FzDeLE',start:49,end:63});
  assert.equal(new Set([...Object.values(v.clips),...extras].map(x=>[x.id,x.start,x.end].join('|'))).size,23);
  assert.equal(Math.max(...Object.values(v.clips).map(x=>x.end)),230);
 });
