@@ -1,5 +1,5 @@
 /* Adaptación original; no es una transcripción ni un algoritmo MSI validado. */
-export const VERSION='0.6.0';
+export const VERSION='0.7.0';
 export const directions={F:'Flexión',E:'Extensión',R:'Rotación / componente asimétrico'};
 export const patterns={F:'Flexión lumbar',E:'Extensión lumbar',R:'Rotación lumbar',FR:'Rotación–flexión lumbar',ER:'Rotación–extensión lumbar'};
 export const flags=[
@@ -72,7 +72,7 @@ const validDirs=(t,r,d)=>Array.isArray(d)&&d.length>0&&new Set(d).size===d.lengt
 export function symptomHasRetest(r){return r?.symptom==='worse'||((r?.symptom==='present'||(r?.symptom==='same'&&r.symptomPresent===true))&&!(r.primaryPain!==undefined&&r.primaryPain!==''&&Number(r.primaryPain)===0));}
 export function validTrial(t,r){
  if(!r||!['done','skip'].includes(r.status))return false;
- if(r.status==='skip')return typeof r.notes==='string'&&!!r.notes.trim();
+ if(r.status==='skip')return true; // explicitly omitted is documented, never evidence
  if(!Array.isArray(r.obs)||!r.obs.length||new Set(r.obs).size!==r.obs.length||!r.obs.every(d=>['N','U',...t.dirs].includes(d))||(r.obs.some(d=>d==='N'||d==='U')&&r.obs.length!==1)||!Object.hasOwn(symptoms,r.symptom))return false;
  if(r.symptom==='present'&&r.primaryPain!==undefined&&r.primaryPain!==''&&Number(r.primaryPain)===0)return false;
  if(r.obsBasis!==undefined&&r.obsBasis!==''&&!Object.hasOwn(observationBases,r.obsBasis))return false;

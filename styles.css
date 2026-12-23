@@ -56,3 +56,21 @@
 .media-dialog .photo-reference{padding:10px}
 .media-extras{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px}
 .media-extras summary{cursor:pointer;font-weight:650}
+
+/* v0.7: optional detail panels, compact choices, local image attachments. */
+.symptom-choice{min-height:44px;padding:10px 12px;align-items:center}
+.symptom-choice .symptom-dot{flex:none}
+.optional-details{margin:12px 0;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fafcfb}
+.optional-details>summary{cursor:pointer;padding:11px 0;color:var(--ink);font-weight:650}
+.optional-details[open]{padding-bottom:12px}
+.optional-details .comparison-item+.comparison-item{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.comparison-item h4{margin:9px 0 4px}
+.case-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.case-photo-grid figure{margin:0;display:grid;gap:6px;align-content:start}
+.case-photo-grid img{display:block;width:100%;max-height:230px;object-fit:contain;object-position:center;background:#edf2ef;border:1px solid var(--line);border-radius:8px}
+.photo-upload{display:grid;gap:5px;margin:12px 0;padding:10px;border:1px dashed var(--line);border-radius:8px}
+.photo-upload input{width:100%;font-size:13px}
+.full-test-list{max-height:520px;overflow:auto}
+.full-test-list .record{gap:8px}
+.full-test-list .record button{flex:none}
+@media print{.full-test-list{max-height:none;overflow:visible}.photo-upload,.case-photo-grid button{display:none}}

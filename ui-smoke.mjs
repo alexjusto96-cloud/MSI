@@ -20,15 +20,15 @@ await click('create');assert.match(html(),/Contexto y motivo/);assert.match(html
 await click('step:1');assert.match(html(),/Comprobación previa/);
 for(const id of ['ces','neu','trauma','system','other'])await click('flag:'+id+':no');
 await change({checked:true,hasAttribute:k=>k==='data-authorized'});
-await click('step:2');assert.match(html(),/Protocolo de la prueba/);assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);assert.match(html(),/EXPLORACIÓN ADAPTATIVA/);await click('trial:1');assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);
-await click('test:status:done');assert.match(html(),/No aparece el síntoma habitual \(0 → 0\)/);assert.match(html(),/4 → 0: existía antes/);assert.match(html(),/Cómo elegir la respuesta del síntoma/);await click('test:obs:F');await click('test:obs:R');await click('test:obsBasis:direct');await click('test:symptom:worse');assert.match(html(),/Calidad de la comparación/);
+await click('step:2');assert.match(html(),/Protocolo de la prueba/);assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);assert.doesNotMatch(html(),/EXPLORACIÓN ADAPTATIVA/);assert.match(html(),/Índice de pruebas/);await click('trial:1');assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);
+await click('test:status:done');assert.match(html(),/No aparece el síntoma habitual \(0 → 0\)/);assert.match(html(),/4 → 0: existía antes/);assert.match(html(),/Cómo elegir la respuesta del síntoma/);await click('test:obs:F');await click('test:obs:R');await click('test:obsBasis:direct');await click('test:symptom:worse');assert.match(html(),/Calidad de la comparación/);assert.match(html(),/Añadir detalles del retest/);
 assert.match(html(),/media-edit:lumbar\|forward\|mod\|/);
 await click('draft:dirs:F');await click('draft:outcome:better');await click('draft:quality:comparable');await click('addmod');
 await click('draft:dirs:R');await click('draft:outcome:same');await click('draft:quality:cointervention');await click('addmod');
 assert.match(html(),/Quitar/);assert.match(html(),/El síntoma habitual permanece igual/);
 await input({dataset:{trialField:'primaryPain'},value:'5',hasAttribute:()=>false});
 await click('step:3');assert.match(html(),/Contraste de las cinco hipótesis/);assert.match(html(),/Permanecer de pie: Aparece \/ aumenta/);
-await click('step:2');await click('trial:0');await click('test:status:done');await click('test:obs:E');await click('test:obsBasis:direct');await click('test:symptom:same');assert.match(html(),/Confirmo que el síntoma habitual sigue presente/);await change({checked:true,hasAttribute:k=>k==='data-symptom-present'});assert.match(html(),/Calidad de la comparación/);await click('pause');assert.match(html(),/Exploración interrumpida/);
+await click('step:2');await click('trial:0');await click('test:status:done');await click('test:obs:E');await click('test:obsBasis:direct');await click('test:symptom:same');assert.match(html(),/Confirmo que el síntoma habitual sigue presente/);await change({checked:true,hasAttribute:k=>k==='data-symptom-present'});assert.match(html(),/Calidad de la comparación/);assert.match(html(),/Añadir detalles del retest/);await click('pause');assert.match(html(),/Exploración interrumpida/);
 await click('step:2');assert.match(html(),/Comprobación previa de seguridad/);
 await click('resume');assert.match(html(),/Completa todas las comprobaciones/);
 await new Promise(r=>setTimeout(r,10));assert.ok(saved.some(c=>c.id==='legacy-test'&&c.results.forward.retest==='better'));assert.ok(saved.some(c=>c.history?.standing==='worse'&&c.results.forward.retestRecords.length===2));console.log('Smoke: expediente anterior conservado, historia nueva, seguridad, ayudas, dos retests, síntoma presente sin cambio, resumen, pausa y reanudación. OK');
@@ -37,7 +37,7 @@ await click('new');assert.match(html(),/Cadera/);assert.match(html(),/Hombro \/ 
 await click('create:hip');assert.match(html(),/Lado explorado/);await click('step:1');assert.match(html(),/Selecciona primero el lado/);await click('step:0');await click('side:I');await click('step:1');
 for(const id of ['ces','neu','trauma','system','other','hipload','hipacute','hipcontra'])await click('flag:'+id+':no');
 await change({checked:true,hasAttribute:k=>k==='data-authorized'});await click('step:2');assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);
-await click('test:status:done');await click('test:obs:AD');await click('test:obsBasis:direct');await click('test:symptom:present');assert.match(html(),/Calidad de la comparación/);
+await click('test:status:done');await click('test:obs:AD');await click('test:obsBasis:direct');await click('test:symptom:present');assert.match(html(),/Calidad de la comparación/);assert.match(html(),/Añadir detalles del retest/);
 await click('draft:dirs:AD');await click('draft:outcome:better');await click('draft:quality:comparable');await click('addmod');await click('test:distribution:distal');
 await click('trial:1');await click('test:status:done');await click('test:obs:AD');await click('test:obsBasis:direct');await click('test:symptom:worse');await click('step:3');assert.match(html(),/Aducción de cadera/);assert.match(html(),/Contraste de 11 hipótesis/);
 await click('step:0');await click('side:D');assert.match(html(),/IZQUIERDA/); // refuse mixing sides after recording
@@ -48,6 +48,30 @@ await click('test:status:done');await click('test:obs:SD');await click('test:obs
 await click('trial:1');await click('test:status:done');await click('test:obs:SD');await click('test:obsBasis:direct');await click('test:symptom:worse');await click('draft:dirs:SD');await click('draft:outcome:better');await click('draft:quality:comparable');await click('addmod');await click('step:3');assert.match(html(),/Rotación escapular inferior/);assert.match(html(),/Contraste de 8 hipótesis/);
 await click('protocol');await click('protocolregion:shoulder');assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);assert.match(html(),/Hipomovilidad glenohumeral/);
 await new Promise(r=>setTimeout(r,10));assert.ok(saved.some(c=>c.id==='legacy-test'));assert.ok(saved.some(c=>c.region==='hip'&&c.side==='I'&&c.results.hstand.distribution==='distal'));assert.ok(saved.some(c=>c.region==='shoulder'&&c.side==='D'&&c.results.sflex.retestRecords.length===1));console.log('Smoke multi-región: selector, lateralidad, seguridad propia, ayudas, retests, contraste, protocolo y registros separados. OK');
+
+
+await click('create:lumbar');await click('step:1');
+for(const id of ['ces','neu','trauma','system','other'])await click('flag:'+id+':no');
+await change({checked:true,hasAttribute:k=>k==='data-authorized'});await click('step:2');
+await click('test:status:skip');assert.match(html(),/Motivo de omisión \(opcional\)/);assert.match(html(),/Registro completo/);
+// Bilateral trunk rotation comparison shared between separately displayed trial sides.
+await click('trial:5');await click('test:status:done');await click('test:obs:R');await click('test:symptom:worse');
+assert.match(html(),/Comparar derecha \/ izquierda/);assert.match(html(),/Añadir detalles de la prueba/);assert.match(html(),/Fotos de la prueba/);
+await click('bookcue:asym');await click('contrast:general:right');
+await input({dataset:{contrastField:'D',contrastKind:'general'},value:'45',hasAttribute:()=>false});
+await input({dataset:{contrastField:'I',contrastKind:'general'},value:'30',hasAttribute:()=>false});
+await click('draft:dirs:R');await click('draft:outcome:better');await click('addmod');
+const refPhoto=(await import('./photos.js')).photoGroups['lumbar|standalign|primary|'].images[0].src;
+globalThis.createImageBitmap=async()=>({width:550,height:320,close(){}});
+document.createElement=()=>({getContext:()=>({fillRect(){},drawImage(){}}),toDataURL:()=>refPhoto});
+await change({dataset:{casePhoto:'trunkrotD'},files:[{type:'image/jpeg',size:45000}],value:'photo.jpg',hasAttribute:()=>false});
+assert.match(html(),/Fotos de la prueba · 1/);
+await click('trial:6');await click('test:status:done');
+assert.match(html(),/Comparar derecha \/ izquierda · registrado/);
+await click('step:3');assert.match(html(),/Asimetrías y amplitudes registradas/);assert.match(html(),/D − I: 15°/);assert.match(html(),/Todas las pruebas en orden/);assert.match(html(),/Posibles estructuras y razonamiento biomecánico/);
+await new Promise(r=>setTimeout(r,10));
+const simple=saved.find(c=>c.comparisons?.trunkrot);assert.equal(simple.results.standalign.status,'skip');assert.equal(simple.results.standalign.notes,'');assert.equal(simple.results.trunkrotD.retestRecords[0].quality,'unknown');assert.deepEqual(simple.results.trunkrotD.bookCues,['asym']);assert.equal(simple.results.trunkrotD.photos[0],refPhoto);assert.equal(simple.comparisons.trunkrot.general.D,'45');assert.equal(simple.comparisons.trunkrot.general.I,'30');
+console.log('Smoke: sparse entry, blank omission, non-adaptive complete list, bilateral range, optional retest quality and anatomy. OK');
 
 // Public clip editor: edits never mutate the local patient record.
 await click('protocol');await click('protocolregion:lumbar');

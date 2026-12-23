@@ -1,4 +1,4 @@
-# MSI Lab · PWA v0.6.0
+# MSI Lab · PWA v0.7.0
 Cuaderno local de valoración y contraste de hipótesis **funcionales**, inspirado en el marco de las alteraciones del movimiento (MSI) de Shirley Sahrmann. Prototipo experimental personal. No diagnostica lesiones, no sustituye evaluación sanitaria y no se ha validado para decisiones clínicas.
 
 ## Módulos de esta edición
@@ -45,7 +45,7 @@ Todos los módulos incluyen contexto, cribado de seguridad, índice de maniobras
 2. Introducir un código pseudónimo, contexto y síntomas referidos. No registrar nombres, datos identificables ni resultados de pacientes sin revisar protección de datos.
 3. Completar seguridad. Si hay una alerta o duda, detener; no se habilita el algoritmo. Un cribado negativo no descarta enfermedad. La aplicación no determina competencia profesional.
 4. Seleccionar pruebas toleradas y apropiadas. Usar la (i) con ratón, teclado o tocar en móvil. Documentar lo observado, incluso si es desconocido; una omisión no equivale a negativo. No insistir en síntomas intensos ni realizar técnicas no aprendidas.
-5. Contrastar hipótesis: analizar las pruebas favorables, discordantes y pendientes. El orden sugerido es documentación orientativa, no prescripción. Tras un cambio de síntoma preocupante, interrumpir y revisar seguridad.
+5. Contrastar hipótesis: analizar las pruebas favorables, discordantes y pendientes. Se mantiene el catálogo completo en orden fijo; los resultados no filtran las pruebas. Tras un cambio de síntoma preocupante, interrumpir y revisar seguridad.
 6. Resumen por componentes, matriz de hipótesis y registro detallado; puedes imprimir a PDF y guardar/retomar localmente.
 
 ### Reglas del prototipo
@@ -77,7 +77,7 @@ node audit/run.mjs
 node audit/run-external.mjs
 node audit/run-regional.mjs
 ```
-74 pruebas automatizadas de lógica, seguridad, lateralidad, retests, protocolos, catálogo audiovisual y caché. Las comprobaciones simuladas de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, ayudas fotográficas, catálogo importado, edición y exportación de referencias. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
+80 pruebas automatizadas de lógica, seguridad, lateralidad, retests, protocolos, catálogo audiovisual y caché. Las comprobaciones simuladas de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, ayudas fotográficas, catálogo importado, edición y exportación de referencias. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
 La auditoría externa lumbar (mismos datos codificados en 0.3.0) conserva 2 coincidencias provisionales, 1 discordancia y 1 no concluyente; 2 controles de seguridad bloqueados. No se han ajustado reglas para obtener 4/4. Los 5 casos del libro lumbar clasificables conservan salida orientativa coincidente y el caso con trauma queda bloqueado.
 En los cuatro casos nuevos reconstruidos del libro, 1 coincidencia orientativa y 3 no concluyentes. No es una muestra independiente ni una validación clínica. Consulta AUDITORIA.md y los registros íntegros de `audit/`.
 
@@ -112,3 +112,14 @@ Al actualizar desde v0.4, puedes eliminar del repositorio la carpeta assets/ de 
 - Las fotografías son ejemplos de posición o referencias anatómicas, no normas ni grados diagnósticos. Algunas modificaciones específicas aún carecen de su propio vídeo o fotografía. La cadera y el hombro tienen cobertura audiovisual parcial.
 - Los vídeos se insertan como reproductor de YouTube bajo demanda, no se descargan ni se redistribuyen. Se comprobaron los IDs, intervalos y asociaciones con los datos aportados, pero no se verificó la reproducción real ni el contenido de cada segmento.
 - Las reglas de decisión clínica son idénticas a v0.5.0; esta actualización no es una validación clínica.
+
+
+## v0.7 — Registro rápido, lateralidad y explicaciones biomecánicas
+
+Los campos avanzados se mantienen en paneles desplegables cerrados por defecto. El registro esencial sigue siendo estado, movimiento y síntomas; las modificaciones se registran si proceden. Base de observación y calidad del retest son opcionales: sin verificación explícita no corroboran automáticamente una dirección. Una prueba expresamente omitida cuenta como documentada aunque no haya motivo, nunca como realizada o negativa.
+
+Se puede anotar asimetrías cualitativas y grados D/I opcionales, con notas de segmento y condiciones. En lumbar, las pruebas por lado comparten la comparación de su maniobra; en cadera/hombro siguen separados los registros clínicos por lado. En rotaciones de cadera prona hay dos comparaciones, rotación medial y lateral. Los grados se registran únicamente si se han medido. No se asigna un síndrome por mayor rango o asimetría.
+
+Las fotos de la valoración se incorporan como JPEG redimensionado local (hasta tres por prueba, veinte por valoración). No se vuelcan a videos.json, GitHub ni YouTube. Se incluyen en las copias JSON no cifradas. No usar caras, identificadores ni imágenes reales sin gestionar consentimiento, privacidad y seguridad. Las fotografías ilustrativas de licencia abierta siguen integradas en photos.js, sin depender de un directorio remoto.
+
+Las 24 hipótesis tienen una explicación anatómica y biomecánica opcional; no se identifican lesiones a partir de un patrón. Se realizó una revisión parcial de fidelidad de los apéndices y algunos criterios del capítulo 6: véase FIDELIDAD_v07.md. Los hallazgos del libro incluidos en los detalles son descriptivos, no nuevos criterios automáticos de clasificación. La regla de dos familias y demás heurísticas clínicas no han sido revalidadas. No se amplían las descripciones de los protocolos. Se mantienen los vídeos y créditos originales.

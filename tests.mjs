@@ -14,7 +14,7 @@ test('flexion and extension conflict',()=>{let c=fixture();add(c,'forward','F');
 test('discordant retest degrades to orientative',()=>{let c=fixture();add(c,'forward','F');add(c,'rockback','F','same');assert.equal(evaluate(c).kind,'suggestive')});
 test('observation alone is insufficient',()=>{let c=fixture();c.results.forward={status:'done',obs:['F'],symptom:'none',correct:[],retest:'skip',notes:''};c.results.rockback={...c.results.forward};assert.equal(evaluate(c).kind,'insufficient')});
 test('combined retest does not identify an isolated direction',()=>{let c=fixture();c.results.forward={status:'done',obs:['F','R'],obsBasis:'direct',symptom:'worse',correct:[],retest:'skip',notes:'',retestRecords:[{dirs:['F','R'],outcome:'better',quality:'comparable'}]};c.results.rockback={...c.results.forward};let a=evaluate(c);assert.equal(a.pattern,'FR');assert.equal(a.details.F.relieved.length,0);assert.equal(a.details.R.relieved.length,0)});
-test('skipped trial with no explanation incomplete',()=>{assert.equal(validTrial(trials[0],{status:'skip',notes:''}),false)});
+test('skipped trial with no explanation documented, not negative',()=>{assert.equal(validTrial(trials[0],{status:'skip',notes:''}),true)});
 test('invalid correction direction rejected',()=>{assert.equal(validTrial(trials[0],{status:'done',obs:['F'],symptom:'worse',correct:['R'],retest:'better',notes:''}),false)});
 test('asymptomatic mode never assigns syndrome',()=>{let c=fixture();c.mode='asymptomatic';add(c,'forward','F');add(c,'rockback','F');assert.equal(evaluate(c).kind,'descriptive');assert.equal(evaluate(c).pattern,null)});
 
