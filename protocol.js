@@ -1,6 +1,6 @@
 /* Adaptación original; no es una transcripción ni un algoritmo MSI validado. */
 import {collectSourceEvidence,publicationContrast} from './lumbar-source.js';
-export const VERSION='0.8.0';
+export const VERSION='0.9.0';
 export const directions={F:'Flexión',E:'Extensión',R:'Rotación / componente asimétrico'};
 export const patterns={F:'Flexión lumbar',E:'Extensión lumbar',R:'Rotación lumbar',FR:'Rotación–flexión lumbar',ER:'Rotación–extensión lumbar'};
 export const flags=[
@@ -12,20 +12,20 @@ export const flags=[
 ];
 const test=(id,group,name,description,observe,dirs,ref,side=false)=>({id,group,name,description,observe,dirs,ref,side});
 export const tests=[
-test('forward','Bipedestación','Inclinación del tronco','Registrar una inclinación anterior tolerada, sin forzar el final de recorrido.','Observar la contribución relativa de la zona lumbar y la cadera, así como posibles asimetrías.',['F','R'],'118, 124; cap. 6'),
-test('return','Bipedestación','Retorno a posición erguida','Registrar el retorno desde una inclinación tolerada.','Observar el inicio de la extensión lumbar frente a la extensión de cadera y posibles asimetrías.',['E','R'],'120, 126; cap. 6'),
-test('sidebend','Bipedestación','Inclinación lateral','Registrar cada lado por separado en un recorrido tolerado.','Observar asimetría y reproducción de síntomas familiares; no inferir automáticamente la dirección patológica.',['R'],'122, 126; cap. 6',true),
+test('forward','Bipedestación','Flexión del tronco','Registrar una flexión del tronco tolerada, sin forzar el final de recorrido.','Observar la contribución relativa de la zona lumbar y la cadera, así como posibles asimetrías.',['F','R'],'118, 124; cap. 6'),
+test('return','Bipedestación','Retorno a posición erguida desde posición de flexión','Registrar el retorno desde una posición de flexión tolerada.','Observar el inicio de la extensión lumbar frente a la extensión de cadera y posibles asimetrías.',['E','R'],'120, 126; cap. 6'),
+test('sidebend','Bipedestación','Flexión lateral del tronco','Registrar cada lado por separado en un recorrido tolerado.','Observar asimetría y reproducción de síntomas familiares; no inferir automáticamente la dirección patológica.',['R'],'122, 126; cap. 6',true),
 test('sitting','Sedestación','Alineación y posición lumbar','Comparar, cuando proceda, la postura habitual y una postura modificada tolerada.','Registrar flexión, extensión o asimetría y cambios de síntomas.',['F','E','R'],'118, 120, 124, 126; cap. 6'),
 test('knee','Sedestación','Extensión de rodilla','Valorar el movimiento de una pierna en sedestación.','Registrar si el movimiento de la pierna se acompaña de flexión o rotación lumbopélvica.',['F','R'],'118, 124, 328; cap. 6',true),
 test('supine','Decúbito supino','Flexión de cadera','Registrar la flexión de cadera con rodilla flexionada, en un recorrido tolerado.','Observar flexión, extensión lumbar o rotación pélvica durante el movimiento.',['F','E','R'],'118, 122, 124; cap. 6',true),
-test('fallout','Decúbito supino','Apertura de cadera con rodilla flexionada','Valorar abducción y rotación externa de cadera partiendo de flexión.','Observar cuándo aparece la rotación lumbopélvica en relación con el movimiento de la cadera.',['R'],'122, 124, 126; cap. 6',true),
+test('fallout','Decúbito supino','Abducción y rotación externa de cadera (rodilla flexionada)','Valorar abducción y rotación externa de cadera partiendo de flexión.','Observar cuándo aparece la rotación lumbopélvica en relación con el movimiento de la cadera.',['R'],'122, 124, 126; cap. 6',true),
 test('sidehip','Decúbito lateral','Rotación externa de cadera','Registrar el movimiento en decúbito lateral si es tolerado.','Observar rotación de la pelvis acompañando a la cadera.',['R'],'122, 124, 126; cap. 6',true),
 test('proneknee','Decúbito prono','Flexión de rodilla','Registrar una flexión de rodilla tolerada.','Observar extensión o rotación lumbopélvica durante el movimiento.',['E','R'],'126, 316; cap. 6',true),
 test('pronehip','Decúbito prono','Extensión de cadera','Registrar el movimiento de la cadera con rodilla extendida, sin forzar.','Observar si la extensión de cadera se acompaña de extensión o rotación lumbopélvica.',['E','R'],'120, 122, 126, 320; cap. 6',true),
 test('pronerot','Decúbito prono','Rotación de cadera','Registrar rotación de cadera, distinguiendo sentido y lado en las notas.','Observar el inicio de la rotación pélvica y posible extensión lumbar en relación con la rotación de cadera.',['E','R'],'122, 124, 126, 316; cap. 6',true),
-test('rockback','Cuadrupedia','Desplazamiento hacia atrás','Valorar el desplazamiento del peso hacia las caderas en un rango tolerado.','Observar si aparece flexión lumbar relativa o movimiento asimétrico.',['F','R'],'118, 124; cap. 6'),
-test('arm','Cuadrupedia','Elevación de un brazo','Registrar la elevación unilateral, si procede.','Observar rotación lumbar o asimetría que acompaña el gesto.',['R'],'122, 124, 328–329; cap. 6',true),
-test('stance','Bipedestación','Apoyo monopodal','Registrar el apoyo sobre una pierna con asistencia si es necesaria y segura.','Observar inclinación del tronco, rotación e inclinación de pelvis; no confundir hallazgos de cadera con hallazgos lumbares.',['R'],'288–289',true),
+test('rockback','Cuadrupedia','Rock back','Valorar el desplazamiento del peso hacia las caderas en un rango tolerado.','Observar si aparece flexión lumbar relativa o movimiento asimétrico.',['F','R'],'118, 124; cap. 6'),
+test('arm','Cuadrupedia','Flexión unilateral de hombro','Registrar la flexión de hombro del lado explorado, si procede.','Observar rotación lumbar o asimetría que acompaña el gesto.',['R'],'122, 124, 328–329; cap. 6',true),
+test('stance','Bipedestación','Apoyo monopodal','Registrar el apoyo sobre una pierna con asistencia si es necesaria y segura.','Observar flexión lateral del tronco, rotación e inclinación de pelvis; no confundir hallazgos de cadera con hallazgos lumbares.',['R'],'288–289',true),
 test('trunkrot','Bipedestación','Rotación del tronco','Registrar el giro tolerado hacia cada lado.','Distinguir la contribución torácica, lumbar y pélvica; registrar la asimetría si se observa.',['R'],'292–293',true),
 test('doublehip','Decúbito supino','Flexión bilateral activa de caderas','Registrar flexión simultánea de caderas con rodillas flexionadas, sin presión adicional ni forzar.','Observar si la zona lumbar entra en flexión y cuándo cambia la posición del sacro.',['F'],'292–293'),
 test('doublehippassive','Decúbito supino','Flexión bilateral pasiva de caderas','Solo si el profesional está cualificado y la movilización pasiva es apropiada, sin presión adicional ni forzar.','Distinguir flexión lumbar observada de dolor durante flexión de cadera. No equiparar al gesto activo.',['F','R'],'292–293; Van Dillen et al. 2005, tabla 5'),
@@ -33,7 +33,7 @@ test('supinelegs','Decúbito supino','Posición de las piernas en supino','Obser
 test('hipflexlength','Decúbito supino','Longitud de flexores de cadera','Documentar la valoración de longitud que proceda, con apoyos y tolerancia.','Registrar posición de muslo y pelvis; no inferir acortamiento ni causa lumbar solo por la postura.',['E'],'294–297',true),
 test('sideadd','Decúbito lateral','Aducción de cadera','Registrar la aducción tolerada de cadera en decúbito lateral.','Distinguir inclinación de pelvis de un movimiento lumbar comprobado.',['R'],'314–315',true),
 test('sideabd','Decúbito lateral','Abducción de cadera','Registrar una elevación lateral tolerada de la pierna superior.','Observar inclinación lateral y rotación de la pelvis durante el gesto.',['R'],'312–313',true),
-test('rockforward','Cuadrupedia','Desplazamiento hacia delante','Registrar un desplazamiento anterior suave desde cuadrupedia.','Observar cambios lumbares, especialmente extensión localizada durante el gesto.',['E'],'326–327'),
+test('rockforward','Cuadrupedia','Rock forward','Registrar un desplazamiento anterior suave desde cuadrupedia.','Observar cambios lumbares, especialmente extensión localizada durante el gesto.',['E'],'326–327'),
 test('standalign','Bipedestación','Alineación de pie y comparación apoyada','Registrar la postura habitual y, si procede, una posición tolerada con apoyo.','Distinguir lordosis, flexión o asimetría observadas de la respuesta al cambio de alineación; el apoyo también cambia la carga.',['F','E','R'],'90–94; 118–127; cap. 6'),
 test('pronealign','Decúbito prono','Alineación en prono y apoyo','Registrar la postura inicial y, si es seguro, comparar con apoyo bajo el abdomen.','Observar la alineación lumbar; una mejoría con apoyo no implica necesariamente que la extensión sea la causa.',['F','E','R'],'91, 94, 98, 113; 118–127'),
 test('quadalign','Cuadrupedia','Alineación inicial en cuadrupedia','Registrar la postura cómoda inicial, separada del desplazamiento anterior o posterior.','Flexión, extensión o asimetría presentes en reposo y su relación con el síntoma habitual.',['F','E','R'],'91, 108, 114; 326–327')
@@ -52,7 +52,7 @@ export const symptomExamples={
  unclear:'No puede compararse, no se identifica o aparece una molestia diferente.'
 };
 export const historyItems=[
- ['standing','Permanecer de pie'],['walking','Caminar'],['sitting','Permanecer sentado'],['bend','Inclinarse hacia delante'],['return','Volver a ponerse erguido'],['turn','Girar o inclinarse a un lado'],['rest','Descansar / posición de alivio'],
+ ['standing','Permanecer de pie'],['walking','Caminar'],['sitting','Permanecer sentado'],['bend','Flexionar el tronco hacia delante'],['return','Retornar a posición erguida desde flexión'],['turn','Girar o flexionar lateralmente el tronco'],['rest','Descansar / posición de alivio'],
  ['F','Flexión lumbar reconocible'],['E','Extensión lumbar reconocible'],['R','Rotación o inclinación lumbar reconocible']
 ];
 export const historyResponses={worse:'Aparece / aumenta',better:'Disminuye / desaparece',same:'No cambia',unclear:'No consta / duda'};
@@ -137,7 +137,7 @@ export function evaluate(c){
  for(const [d,prov,relief] of [['F','forward','return'],['E','return','forward']]){
    const p=result(prov),r=result(relief);
    if(p?.symptom==='worse'&&r?.symptom==='better'&&p.obs.some(x=>[d,'N','U'].includes(x)))
-     details[d].association.push('Síntomas aumentan con '+(d==='F'?'inclinación anterior':'retorno')+' y disminuyen en el gesto opuesto; asociación, no prueba causal.');
+     details[d].association.push('Síntomas aumentan con '+(d==='F'?'flexión del tronco':'retorno desde flexión')+' y disminuyen en el gesto opuesto; asociación, no prueba causal.');
  }
  const supported=[],suggested=[],tentative=[];
  for(const d of Object.keys(details)){

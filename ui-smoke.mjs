@@ -16,7 +16,7 @@ const click=async act=>{const target={dataset:{act},closest:s=>s==='[data-act]'?
 const change=async target=>{for(const fn of listeners.get('change'))await fn({target})};
 const input=async target=>{for(const fn of listeners.get('input'))await fn({target})};
 assert.match(html(),/Exploración del movimiento/);assert.match(html(),/LEGACY-TEST/);
-await click('create');assert.match(html(),/Contexto y motivo/);assert.match(html(),/Comportamiento de los síntomas/);await change({dataset:{history:'standing'},value:'worse',hasAttribute:()=>false});assert.match(html(),/Asociación direccional referida/);
+await click('create');assert.match(html(),/Anamnesis y motivo de consulta/);assert.match(html(),/Comportamiento de los síntomas/);await change({dataset:{history:'standing'},value:'worse',hasAttribute:()=>false});assert.match(html(),/Asociación direccional referida/);
 await click('step:1');assert.match(html(),/Comprobación previa/);
 for(const id of ['ces','neu','trauma','system','other'])await click('flag:'+id+':no');
 await change({checked:true,hasAttribute:k=>k==='data-authorized'});
@@ -28,6 +28,13 @@ await click('draft:dirs:R');await click('draft:outcome:same');await click('draft
 assert.match(html(),/Quitar/);assert.match(html(),/El síntoma habitual permanece igual/);
 await input({dataset:{trialField:'primaryPain'},value:'5',hasAttribute:()=>false});
 await click('step:3');assert.match(html(),/Contraste de las cinco hipótesis/);assert.match(html(),/Permanecer de pie: Aparece \/ aumenta/);
+const reportOrder=['report-anamnesis','report-primary','report-retests','report-interpretation'].map(id=>html().indexOf('id="'+id+'"'));
+assert.ok(reportOrder.every((p,i)=>p>=0&&(i===0||p>reportOrder[i-1])));
+for(const label of ['Tests sintomáticos con alteración del movimiento','Tests sintomáticos sin alteración del movimiento aparente','Tests asintomáticos con alteración del movimiento','Tests asintomáticos sin alteración del movimiento aparente','Tests que alivian los síntomas sin corrección','Retest: mejora','Retest: sin cambios','Retest: empeora'])assert.ok(html().includes(label),label);
+assert.match(html(),/Flexión del tronco/);assert.match(html(),/2 modificaciones/);assert.match(html(),/1 de 2 están registrados como comparables/);
+assert.match(html(),/<details class="card report-technical"[^>]*><summary>Razonamiento del algoritmo/);
+assert.doesNotMatch(html(),/<details class="card report-technical"[^>]* open/);
+
 await click('step:2');await click('trial:0');await click('test:status:done');await click('test:obs:E');await click('test:obsBasis:direct');await click('test:symptom:same');assert.match(html(),/Confirmo que el síntoma habitual sigue presente/);await change({checked:true,hasAttribute:k=>k==='data-symptom-present'});assert.match(html(),/Calidad de la comparación/);assert.match(html(),/Añadir detalles del retest/);await click('pause');assert.match(html(),/Exploración interrumpida/);
 await click('step:2');assert.match(html(),/Comprobación previa de seguridad/);
 await click('resume');assert.match(html(),/Completa todas las comprobaciones/);

@@ -74,3 +74,37 @@
 .full-test-list .record{gap:8px}
 .full-test-list .record button{flex:none}
 @media print{.full-test-list{max-height:none;overflow:visible}.photo-upload,.case-photo-grid button{display:none}}
+
+/* v0.9: descriptive report, independent of clinical evidence calculations. */
+.report-section h2{margin-bottom:6px}
+.report-section .report-outcome{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:15px 0 10px}
+.report-history-group{margin:12px 0}
+.report-history-group h3{margin:0 0 4px;font-size:15px}
+.report-history-group p,.report-history-group ul{margin:5px 0}
+.report-history-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 24px}
+.report-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.report-groups{border-top:1px solid var(--line);margin:14px 0 5px}
+.report-group{margin:0;padding:0;border-bottom:1px solid var(--line)}
+.report-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;cursor:pointer;list-style:none;font-weight:650;line-height:1.35}
+.report-group>summary::-webkit-details-marker{display:none}
+.report-group-label{display:flex;align-items:baseline;gap:8px;min-width:0}
+.report-group-label::before{content:'▸';color:var(--muted);flex:none;font-size:14px}
+.report-group[open] .report-group-label::before{content:'▾'}
+.report-count{flex:none;min-width:30px;text-align:center;padding:5px 10px;border-radius:20px;background:#edf0ee;color:#52655e;font-variant-numeric:tabular-nums;font-weight:750}
+.report-count.symptomatic{background:#fbede7;color:#9a533a}
+.report-count.asymptomatic{background:#e2f1e7;color:#216343}
+.report-count.improved{background:#e5eff5;color:#32647b}
+.report-group>p,.report-group>.report-items{margin:0 0 12px 20px}
+.report-entry{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.report-entry p{margin:3px 0;font-size:14px}
+.report-entry button{flex:none;font-size:12px;padding:7px 10px}
+.report-entry>div{min-width:0;overflow-wrap:anywhere}
+.report-warning{color:#985c26;font-size:13px}
+.report-other{margin-top:16px;border:0;padding:0}
+.report-other>summary,.report-technical>summary{cursor:pointer;font-weight:700}
+.report-technical>summary{font-size:17px}
+.report-technical>p{margin-top:12px}
+.report-technical .card{box-shadow:none;margin:12px 0}
+.report-technical .grid{margin:10px 0}
+@media(max-width:600px){.report-entry{align-items:flex-start}.report-entry p{font-size:13px}.report-group>summary{font-size:14px}.report-count{min-width:28px;padding:4px 8px}}
+@media print{.report-section{break-inside:auto}.report-entry{break-inside:avoid}.report-group>summary{break-after:avoid}.report-technical:not([open]){display:none!important}.report-other:not([open]){display:block}.report-count{border:1px solid #bbb}}

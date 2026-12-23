@@ -48,7 +48,7 @@ export const bookCues={
   return:{ref:'120; 290–291',items:['lumbarFirst|El retorno empieza con extensión lumbar antes de la cadera','hipFirst|Inicio del retorno con extensión de cadera']},
   sidebend:{ref:'122; 126; 290–291',items:['curveAsym|Curva diferente entre lados','local|Movimiento concentrado en un punto lumbar','limited|Recorrido limitado en el sentido explorado']},
   trunkrot:{ref:'292–293',items:['thoracic|Predomina contribución torácica','lumbar|Se observa contribución lumbar aumentada','asym|Recorrido diferente entre giros']},
-  stance:{ref:'288–289',items:['trunkLean|Inclinación del tronco hacia pierna de apoyo','pelvicDrop|Descenso pélvico contralateral','femurIR|Giro medial femoral visible']},
+  stance:{ref:'288–289',items:['trunkLean|Flexión lateral del tronco hacia pierna de apoyo','pelvicDrop|Descenso pélvico contralateral','femurIR|Giro medial femoral visible']},
   sitting:{ref:'111–112; 118–127; 328–329',items:['lumbarFlex|Alineación lumbar en flexión','lumbarExt|Alineación lumbar en extensión','asym|Asimetría lumbar observable']},
   knee:{ref:'118–119; 122–125; 328–331',items:['flex|La región lumbar flexiona al extender la rodilla','rotation|Giro lumbopélvico acompañante']},
   supine:{ref:'118–119; 122–127; 308–311',items:['earlyFlex|Flexión lumbar antes del final del recorrido de cadera','rotation|Giro pélvico durante flexión de cadera']},

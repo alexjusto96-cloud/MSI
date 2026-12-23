@@ -1,4 +1,4 @@
-# MSI Lab · PWA v0.8.0
+# MSI Lab · PWA v0.9.0
 Cuaderno local de valoración y contraste de hipótesis **funcionales**, inspirado en el marco de las alteraciones del movimiento (MSI) de Shirley Sahrmann. Prototipo experimental personal. No diagnostica lesiones, no sustituye evaluación sanitaria y no se ha validado para decisiones clínicas.
 
 ## Módulos de esta edición
@@ -59,7 +59,7 @@ Los umbrales son heurísticas de esta aplicación, no una escala de Sahrmann val
 - Los módulos extras incluyen cribado específico de cadera (incapacidad de carga, dolor súbito severo, fiebre/calor, sospecha de lesión ósea o cirugía) y hombro (sospecha cardiopulmonar, dolor súbito severo, deformidad, déficit o fiebre, cirugía/trauma). No exhaustivo. Si existen banderas de emergencia, no continuar.
 
 ## Instalación / GitHub Pages
-**Primero exporta una copia JSON desde la versión anterior** (Datos > Exportar JSON). Conserva tu repo y dirección. Descomprime este paquete y sube/reemplaza los archivos dentro de la raíz del repositorio MSI, **no la carpeta contenedora ni un ZIP dentro del repo**. Mantén activado Pages en la misma rama y directorio que ya utilizas. Espera al despliegue. Carga la app en línea; si ves una versión anterior, recarga la página y, si hace falta, cierra las pestañas de la PWA y vuelve a abrirla. La caché del service worker cambia a `msilab-v0.8.0`.
+**Primero exporta una copia JSON desde la versión anterior** (Datos > Exportar JSON). Conserva tu repo y dirección. Descomprime este paquete y sube/reemplaza los archivos dentro de la raíz del repositorio MSI, **no la carpeta contenedora ni un ZIP dentro del repo**. Mantén activado Pages en la misma rama y directorio que ya utilizas. Espera al despliegue. Carga la app en línea; si ves una versión anterior, recarga la página y, si hace falta, cierra las pestañas de la PWA y vuelve a abrirla. La caché del service worker cambia a `msilab-v0.9.0`.
 No borres los datos locales del sitio al actualizar. La base IndexedDB previa `msi-lab-local` y el almacén `state` se conservan; valoraciones sin región se interpretan como lumbar. Las nuevas pruebas lumbares pueden hacer que una valoración antes completa muestre cuatro registros adicionales pendientes. Las valoraciones de v0.4.0 de cadera/hombro no son compatibles con una versión anterior que no conoce esos módulos; conserva la copia anterior. El importador añade IDs nuevos y no sobrescribe existentes. No requiere cuenta y no envía datos al servidor. Puede funcionar sin conexión después de la carga e instalación correctas del service worker; la actualización efectiva necesita conexión.
 
 En local, con Python 3 (no abrir index.html como file://):
@@ -77,7 +77,7 @@ node audit/run.mjs
 node audit/run-external.mjs
 node audit/run-regional.mjs
 ```
-93 pruebas automatizadas de lógica, seguridad, lateralidad, retests, protocolos, catálogo audiovisual y caché. Las comprobaciones simuladas de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, ayudas fotográficas, catálogo importado, edición y exportación de referencias. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
+103 pruebas automatizadas de lógica, seguridad, lateralidad, retests, protocolos, catálogo audiovisual y caché. Las comprobaciones simuladas de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, ayudas fotográficas, catálogo importado, edición y exportación de referencias. No se ha comprobado el navegador real en esta ejecución: el ejecutable de Chromium no estaba disponible en el entorno. Validar visualmente en tu PWA real antes de usarla.
 La auditoría externa lumbar (mismos datos codificados en 0.3.0) conserva 2 coincidencias provisionales, 1 discordancia orientativa y 1 no concluyente; 2 controles de seguridad bloqueados. No se han ajustado reglas para obtener 4/4. Los 5 casos del libro lumbar clasificables conservan salida orientativa coincidente y el caso con trauma queda bloqueado.
 En los cuatro casos nuevos reconstruidos del libro, 1 coincidencia orientativa y 3 no concluyentes. No es una muestra independiente ni una validación clínica. Consulta AUDITORIA.md y los registros íntegros de `audit/`.
 
@@ -131,3 +131,12 @@ Las 24 hipótesis tienen una explicación anatómica y biomecánica opcional; no
 - Si faltan mínimos de provocación y corrección comparable en un movimiento fuente, o existe otro componente observado repetidamente, el motor evita reforzar una hipótesis pura: se conserva como orientación cuando proceda. No se asigna un síndrome por asimetrías, una fotografía o anotar una prueba omitida.
 - El formulario esencial sigue intacto; los nuevos hallazgos del libro son opcionales, no suman puntuación. Conserva las fotos de referencia y los datos clínicos en el dispositivo.
 - Se vuelven a ejecutar los casos codificados sin ajustar las entradas a los diagnósticos; ver audit/results-lumbar-v08.txt, audit/results-external-v08.txt, audit/results-regional-v08.txt, y los límites explicados en FIDELIDAD_LUMBAR_v08.md. Cadera y hombro mantienen sus motores previos.
+
+
+## v0.9 — Informe descriptivo y terminología anatómica
+- La primera sección del informe es la anamnesis (motivo, localización, antecedentes y comportamiento referido). Cuando la revisión de seguridad bloquea el algoritmo, el aviso de seguridad tiene prioridad y no se muestran resultados clínicos.
+- Los tests primarios completos se agrupan de forma mutuamente excluyente según síntoma habitual presente/ausente y hallazgo del movimiento/sin alteración aparente. La ausencia de síntoma corresponde a 0 → 0. La mejoría en el test primario (p. ej., 4 → 0), las respuestas dudosas y los datos numéricos opcionales inconsistentes se muestran por separado. Los registros omitidos, incompletos y pendientes no se convierten en negativos.
+- Las modificaciones se agrupan por respuesta: mejora, sin cambios, empeoramiento o dudosa. Se cuentan modificaciones, no familias ni pacientes; se conserva el estado de comparabilidad y cualquier corrección conjunta. El informe no modifica las reglas de clasificación.
+- La interpretación y asimetrías están después de los resultados. El contraste anterior de direcciones e hipótesis permanece accesible al desplegar «Razonamiento del algoritmo». Cada categoría permite abrir las pruebas individuales.
+- Terminología: flexión del tronco, retorno a posición erguida desde posición de flexión, flexión lateral del tronco, Rock back, Rock forward, flexión unilateral de hombro, flexión/abducción activa de hombro y abducción con rotación externa de cadera. Las referencias, claves, direcciones y enlaces de vídeo permanecen intactos.
+- Se han superado 103 pruebas automatizadas, incluida la clasificación descriptiva nueva, y el smoke de eventos de interfaz. Los resultados de la auditoría con entradas congeladas conservan las mismas clasificaciones que v0.8. No se comprobó el renderizado en un navegador real de esta ejecución. Antes de publicar, conserva una copia JSON de tus valoraciones. Si editaste vídeos después de la versión anterior, conserva tu videos.json publicado: esta versión no cambia el catálogo.
