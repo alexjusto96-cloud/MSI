@@ -1,6 +1,6 @@
-const CACHE='msilab-v0.6.0';
-const FILES=["./","./index.html","./styles.css","./app.js","./protocol.js","./guide.js","./modules.js","./hip.js","./shoulder.js","./regional-engine.js","./regional-guides.js","./media.js","./media-ui.js","./photos.js","./extra-videos.js","./videos.json","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./photos/pelvic-tilt.jpg","./photos/prone.png","./photos/quadruped-01.png","./photos/quadruped-02.png","./photos/quadruped-03.png","./photos/quadruped-04.png","./photos/scapula.jpg","./photos/sitting-postures.png","./photos/supine-bent.png","./photos/supine-straight.png"];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+const CACHE='msilab-v0.6.0-photo-fix1';
+const FILES=["./","./index.html","./styles.css","./app.js","./protocol.js","./guide.js","./modules.js","./hip.js","./shoulder.js","./regional-engine.js","./regional-guides.js","./media.js","./media-ui.js","./photos.js","./extra-videos.js","./videos.json","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('msilab-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;

@@ -25,7 +25,7 @@ export function catalogPanel(){
 }
 function photoGallery(key,large=false){
  const group=photoGroups[key];if(!group)return '';
- const src=group.source,figures=group.images.map(i=>'<figure><img src="./photos/'+esc(i.file)+'" loading="lazy" decoding="async" alt="'+esc(i.caption)+'"><figcaption>'+esc(i.caption)+'</figcaption></figure>').join('');
+ const src=group.source,figures=group.images.map(i=>'<figure><img src="'+esc(i.src)+'" data-photo="'+esc(i.file)+'" loading="lazy" decoding="async" alt="'+esc(i.caption)+'"><figcaption>'+esc(i.caption)+'</figcaption></figure>').join('');
  return '<div class="media-reference photo-reference"><strong>Fotografías de referencia</strong><div class="photo-grid '+(group.images.length===1?'single':'')+(large?' expanded':'')+'">'+figures+'</div><p class="note">'+esc(group.note)+'</p><p class="photo-credit"><a href="'+esc(src.url)+'" target="_blank" rel="noopener noreferrer">'+esc(src.credit)+'</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">'+esc(src.license)+'</a></p>'+(large?'':btn('Ampliar fotografías','media-photo:'+key))+'</div>';
 }
 export function mediaControl(t,mode,dirs,m){

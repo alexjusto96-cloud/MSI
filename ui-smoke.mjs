@@ -84,9 +84,9 @@ const seed=JSON.parse(await fs.readFile(new URL('./videos.json',import.meta.url)
 globalThis.fetch=async()=>({ok:true,json:async()=>seed});
 await click('media-reload');await new Promise(r=>setTimeout(r,5));
 assert.match(html(),/33 fragmentos/);
-assert.match(html(),/Fotografías de referencia/);assert.match(html(),/photos\/pelvic-tilt.jpg/);assert.doesNotMatch(html(),/<iframe/);
+assert.match(html(),/Fotografías de referencia/);assert.match(html(),/src="data:image\/jpeg;base64,[A-Za-z0-9+/=]+" data-photo="pelvic-tilt.jpg"/);assert.doesNotMatch(html(),/<iframe/);
 await click('media-photo:lumbar|quadalign|primary|');
-assert.match(el('#media-body').innerHTML,/quadruped-01.png/);assert.match(el('#media-body').innerHTML,/CC BY 4.0/);assert.match(el('#media-body').innerHTML,/Taxiarchopoulos/);
+assert.match(el('#media-body').innerHTML,/src="data:image\/png;base64,[A-Za-z0-9+/=]+" data-photo="quadruped-01.png"/);assert.match(el('#media-body').innerHTML,/CC BY 4.0/);assert.match(el('#media-body').innerHTML,/Taxiarchopoulos/);
 await click('media-close');
 await click('media-play:lumbar|rockforward|primary|');
 assert.match(el('#media-body').innerHTML,/start=6&amp;end=7/);assert.match(el('#media-body').innerHTML,/0,25×/);

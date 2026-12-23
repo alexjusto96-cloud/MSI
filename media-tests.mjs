@@ -56,15 +56,22 @@ test('published catalogue imports all 18 lumbar dynamic tests and the supported 
  assert.equal(new Set([...Object.values(v.clips),...extras].map(x=>[x.id,x.start,x.end].join('|'))).size,23);
  assert.equal(Math.max(...Object.values(v.clips).map(x=>x.end)),230);
 });
-test('photo assets are valid, credited and precached; static photographs do not change clinical records',async()=>{
+test('embedded photo assets are valid, credited, and served without auxiliary directory',async()=>{
  const fs=await import('node:fs/promises');
  const {photoGroups,photoFiles}=await import('./photos.js');
  const sw=await fs.readFile(new URL('./sw.js',import.meta.url),'utf8');
  for(const [key,g] of Object.entries(photoGroups)){
   assert.ok(keyDetails(key));assert.equal(g.source.license,'CC BY 4.0');assert.match(g.source.url,/^https:\/\/doi\.org\//);assert.ok(g.source.credit);
-  for(const image of g.images)assert.ok(image.caption);
+  for(const image of g.images){
+   assert.ok(image.caption);
+   assert.match(image.src,/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/);
+   const bytes=Buffer.from(image.src.split(',')[1],'base64');
+   assert.ok(bytes.length>1000);
+   if(image.file.endsWith('.jpg'))assert.equal(bytes.subarray(0,3).toString('hex'),'ffd8ff');
+   else assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  }
  }
  assert.equal(photoFiles.length,10);
- for(const f of photoFiles){const bytes=await fs.readFile(new URL('./photos/'+f,import.meta.url));assert.ok(bytes.length>1000);assert.ok(sw.includes('./photos/'+f));}
+ assert.ok(!sw.includes('./photos/')); assert.match(sw,/cache:"reload"/);
  assert.ok(sw.includes('./photos.js'));assert.ok(sw.includes('./extra-videos.js'));assert.ok(!sw.includes('./assets/'));
 });
