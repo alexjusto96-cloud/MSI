@@ -17,3 +17,33 @@ test('combined retest does not identify an isolated direction',()=>{let c=fixtur
 test('skipped trial with no explanation incomplete',()=>{assert.equal(validTrial(trials[0],{status:'skip',notes:''}),false)});
 test('invalid correction direction rejected',()=>{assert.equal(validTrial(trials[0],{status:'done',obs:['F'],symptom:'worse',correct:['R'],retest:'better',notes:''}),false)});
 test('asymptomatic mode never assigns syndrome',()=>{let c=fixture();c.mode='asymptomatic';add(c,'forward','F');add(c,'rockback','F');assert.equal(evaluate(c).kind,'descriptive');assert.equal(evaluate(c).pattern,null)});
+
+import {suggestNext,patternMatrix,getRetests,tests} from './protocol.js';
+import {guides} from './guide.js';
+test('all maniobras have primary guide and one modification per allowed direction',()=>{
+ for(const t of tests){assert.ok(guides[t.id],t.id);for(const d of t.dirs)assert.ok(guides[t.id].changes[d],t.id+' '+d)}
+});
+test('adaptive prioritization refuses unsafe context and skips completed tests',()=>{
+ let c=fixture();assert.equal(suggestNext(c)[0].key,'forward');add(c,'forward','F');
+ assert.ok(!suggestNext(c).find(x=>x.key==='forward'));assert.ok(suggestNext(c).length);
+ c.flags.other='unknown';assert.deepEqual(suggestNext(c),[]);
+});
+test('pause blocks exploration and matrix',()=>{
+ let c=fixture();c.paused=true;assert.equal(safety(c),'pending');assert.deepEqual(suggestNext(c),[]);assert.deepEqual(patternMatrix(c),[]);
+});
+test('multiple isolated retests retained independently',()=>{
+ let c=fixture();c.results.forward={status:'done',obs:['F','R'],symptom:'worse',correct:[],retest:'skip',notes:'',retestRecords:[{dirs:['F'],outcome:'better'},{dirs:['R'],outcome:'same'},{dirs:['F','R'],outcome:'better'}]};
+ assert.equal(getRetests(c.results.forward).length,3);let e=evaluate(c);
+ assert.equal(e.details.F.relieved.length,1);assert.equal(e.details.R.notRelieved.length,1);assert.equal(e.combined.FR.length,1);
+});
+test('combined discordant retest makes combined candidate ambiguous',()=>{
+ let c=fixture();add(c,'forward','F');add(c,'rockback','F');add(c,'pronerotD','R');add(c,'falloutD','R');
+ c.results.sitting={status:'done',obs:['F','R'],symptom:'worse',correct:[],retest:'skip',notes:'',retestRecords:[{dirs:['F','R'],outcome:'same'}]};
+ let e=evaluate(c);assert.equal(e.kind,'ambiguous');assert.equal(e.combinedAgainst.FR.length,1);
+});
+test('retained v0.1 data is readable',()=>{let c=fixture();add(c,'forward','F');assert.equal(getRetests(c.results.forward)[0].outcome,'better');});
+test('matrix describes all five provisional hypotheses, not numerical risk',()=>{
+ let c=fixture();add(c,'forward','F');add(c,'rockback','F');let m=patternMatrix(c);assert.equal(m.length,5);assert.equal(m.find(x=>x.key==='F').status,'Hipótesis provisional');assert.ok(m.find(x=>x.key==='ER').missing.length);
+});
+test('duplicate correction sets are invalid',()=>{let t=trials[0],r={status:'done',obs:['F','R'],symptom:'worse',retestRecords:[{dirs:['F','R'],outcome:'better'},{dirs:['R','F'],outcome:'same'}]};assert.equal(validTrial(t,r),false)});
+test('asymptomatic matrix not emitted',()=>{let c=fixture();c.mode='asymptomatic';assert.deepEqual(patternMatrix(c),[])});
