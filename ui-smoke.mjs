@@ -30,3 +30,19 @@ await click('step:2');await click('trial:0');await click('test:status:done');awa
 await click('step:2');assert.match(html(),/Comprobación previa de seguridad/);
 await click('resume');assert.match(html(),/Completa todas las comprobaciones/);
 await new Promise(r=>setTimeout(r,10));assert.ok(saved.some(c=>c.id==='legacy-test'&&c.results.forward.retest==='better'));assert.ok(saved.some(c=>c.history?.standing==='worse'&&c.results.forward.retestRecords.length===2));console.log('Smoke: expediente anterior conservado, historia nueva, seguridad, ayudas, dos retests, síntoma presente sin cambio, resumen, pausa y reanudación. OK');
+// New multi-region UI paths. Smoke via simulated DOM events, not a rendered browser.
+await click('new');assert.match(html(),/Cadera/);assert.match(html(),/Hombro \/ cintura escapular/);assert.match(html(),/Columna lumbar/);
+await click('create:hip');assert.match(html(),/Lado explorado/);await click('step:1');assert.match(html(),/Selecciona primero el lado/);await click('step:0');await click('side:I');await click('step:1');
+for(const id of ['ces','neu','trauma','system','other','hipload','hipacute','hipcontra'])await click('flag:'+id+':no');
+await change({checked:true,hasAttribute:k=>k==='data-authorized'});await click('step:2');assert.match(html(),/assets\/hstand.png/);
+await click('test:status:done');await click('test:obs:AD');await click('test:obsBasis:direct');await click('test:symptom:present');assert.match(html(),/Calidad de la comparación/);
+await click('draft:dirs:AD');await click('draft:outcome:better');await click('draft:quality:comparable');await click('addmod');await click('test:distribution:distal');
+await click('trial:1');await click('test:status:done');await click('test:obs:AD');await click('test:obsBasis:direct');await click('test:symptom:worse');await click('step:3');assert.match(html(),/Aducción de cadera/);assert.match(html(),/Contraste de 11 hipótesis/);
+await click('step:0');await click('side:D');assert.match(html(),/IZQUIERDA/); // refuse mixing sides after recording
+await click('new');await click('create:shoulder');await click('side:D');await click('step:1');
+for(const id of ['ces','neu','trauma','system','other','chest','shoulderacute','shouldercontra'])await click('flag:'+id+':no');
+await change({checked:true,hasAttribute:k=>k==='data-authorized'});await click('step:2');assert.match(html(),/assets\/sstand.png/);
+await click('test:status:done');await click('test:obs:SD');await click('test:obsBasis:direct');await click('test:symptom:unclear');
+await click('trial:1');await click('test:status:done');await click('test:obs:SD');await click('test:obsBasis:direct');await click('test:symptom:worse');await click('draft:dirs:SD');await click('draft:outcome:better');await click('draft:quality:comparable');await click('addmod');await click('step:3');assert.match(html(),/Rotación escapular inferior/);assert.match(html(),/Contraste de 8 hipótesis/);
+await click('protocol');await click('protocolregion:shoulder');assert.match(html(),/assets\/sflex.png/);assert.match(html(),/Hipomovilidad glenohumeral/);
+await new Promise(r=>setTimeout(r,10));assert.ok(saved.some(c=>c.id==='legacy-test'));assert.ok(saved.some(c=>c.region==='hip'&&c.side==='I'&&c.results.hstand.distribution==='distal'));assert.ok(saved.some(c=>c.region==='shoulder'&&c.side==='D'&&c.results.sflex.retestRecords.length===1));console.log('Smoke multi-región: selector, lateralidad, seguridad propia, ayudas, retests, contraste, protocolo y registros separados. OK');

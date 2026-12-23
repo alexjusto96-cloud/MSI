@@ -1,46 +1,90 @@
-# MSI Lab · v0.3.0
-Cuaderno PWA de valoración lumbar basado en el marco de alteraciones del movimiento (MSI) de Shirley Sahrmann. Prototipo de razonamiento funcional, no un algoritmo clínicamente validado, diagnóstico médico ni indicación terapéutica.
+# MSI Lab · PWA v0.4.0
+Cuaderno local de valoración y contraste de hipótesis **funcionales**, inspirado en el marco de las alteraciones del movimiento (MSI) de Shirley Sahrmann. Prototipo experimental personal. No diagnostica lesiones, no sustituye evaluación sanitaria y no se ha validado para decisiones clínicas.
 
-## Actualización en GitHub Pages
-1. Abre tu app existente y utiliza **Datos → Exportar JSON**. Conserva la copia en privado, nunca en GitHub.
-2. Descomprime este ZIP. En el repositorio MSI, Add file → Upload files, arrastra el contenido descomprimido (no la carpeta que lo contiene), incluyendo **assets/** y, opcionalmente, **audit/**. Conserva la estructura. Los archivos index.html, app.js, protocol.js, guide.js y sw.js deben quedar en la raíz.
-3. Confirma los cambios en main. Si Pages publica main/root, se desplegará automáticamente.
-4. Abre https://alexjusto96-cloud.github.io/MSI/ y recarga cuando termine el despliegue. Debe aparecer **PROTOTIPO V0.3.0**. Si sigue apareciendo la versión anterior, cierra y vuelve a abrir la PWA y recarga; no borres los datos del sitio.
-5. Se conservan el nombre y esquema de IndexedDB. Los registros v0.1–0.2.1 se leen sin convertir ni borrar sus datos y se reinterpretan con las normas actuales. No se presume que un retest antiguo fuese comparable ni que una observación antigua fuese directa. Si procede, revisa la base observacional y vuelve a registrar la calidad del retest (la interfaz permite sustituir una modificación existente previa confirmación). La versión original de creación se conserva. No hay sincronización entre dispositivos.
+## Módulos de esta edición
+La edición española de 2005 suministrada contiene tres capítulos de clasificación regional:
+| Módulo | Maniobras | Registros por valoración | Hipótesis | Referencia impresa |
+|---|---:|---:|---:|---|
+| Columna lumbar | 23 | 35 (incluye pruebas por lado) | 5 | cap. 3 pp.55–127; cap.6 |
+| Cadera | 21 | 21 por lado | 11 | cap.4 pp.129–207; cap.6 |
+| Hombro/cintura escapular | 19 | 19 por lado | 8 | cap.5 pp.209–279; cap.6 |
+| Total de catálogo | 63 | 75 al explorar lumbar y una cadera y un hombro | 24 | |
 
-## Novedades v0.3
-- Anamnesis estructurada: actividades/posturas generales y asociación direccional lumbar explícitamente referida. Estar de pie o sentado no se convierte automáticamente en extensión o flexión lumbar.
-- Tres fichas nuevas, alineación inicial de pie, en prono y en cuadrupedia. En total **22 tipos de maniobra y 34 registros**. Las pruebas están organizadas por postura y las nuevas fichas de alineación aparecen antes de sus movimientos correspondientes.
-- Se mantienen los iconos ⓘ para posición, ejecución, observación y modificaciones y se añaden 15 ilustraciones esquemáticas originales de posturas/región a observar. No representan técnicas manuales ni ángulos exactos.
-- Diferencia observación directa lumbar/lumbopélvica, indicio indirecto y base desconocida. Los indicios pélvicos no se convierten por sí solos en confirmación.
-- Retests con calidad: comparable con corrección verificada, cointervención (apoyo/carga/rango/otra variable), no comparable o desconocida. Se conservan las respuestas adversas y los cambios de síntomas, aunque no permitan atribución direccional. Cuando el síntoma permanece igual, solo se permite retest si se confirma expresamente que sigue presente, no si fue 0→0.
-- Resultado de evidencia por dirección: hallazgos observados, provocación, mejora comparable, mejora no atribuible, discordancias, asociación sintomática y datos faltantes. Se conserva el contraste de cinco patrones y las sugerencias de documentación.
-- No se cambia la puerta de seguridad. Las alertas, dudas y la falta de autorización siguen bloqueando el motor. Se conserva la pausa y revisión de seguridad. En personas sin síntomas, no se asigna síndrome doloroso.
+Los protocolos son selecciones abreviadas y adaptaciones de registro, no una reproducción exacta de cada prueba, tabla ni ilustración del original. Cadera y hombro se registran en expedientes separados por lado; abre otra valoración para el lado contrario. Cervical, rodilla, pie/tobillo y codo/mano **no tienen módulos diagnósticos independientes en este libro**; necesitarían el marco de otra fuente, como el segundo libro de Sahrmann. No se inventan categorías.
 
-## Reglas experimentales
-No son criterios clínicos publicados ni umbrales de validez establecidos; son una adaptación propia revisable.
-- **Hipótesis provisional:** observación directa de una dirección en al menos dos tipos de prueba y alivio tras una modificación comparable, o criterios de corrección conjunta comparable en patrones combinados. No demuestra causalidad.
-- **Patrón orientativo:** presencia de la dirección observada con provocación en un contexto concordante y varios tipos de prueba, o una observación directa acompañada de contraste sintomático direccional. También puede representar una hipótesis corroborada con alguna discordancia que obliga a reconsiderarla. Una anamnesis direccional explícita solo aporta soporte con un hallazgo directo y una provocación clínica. La anamnesis genérica es descriptiva.
-- **Hipótesis en contraste / hallazgos mixtos:** direcciones competidoras, especialmente flexión y extensión; no se fuerza una etiqueta única.
-- **Insuficiente:** falta evidencia relevante. Un registro omitido, indirecto o sin interpretar no equivale a negativo.
-- Nunca se calcula una probabilidad de lesión. Las sugerencias ordenan documentación pendiente, no prescriben pruebas ni sustituyen el juicio profesional. No se deben repetir maniobras no toleradas.
+### Lumbar
+Flexión, extensión, rotación, rotación-flexión y rotación-extensión. Cambios v0.4:
+- Se muestran componentes corroborados, orientativos, observados pendientes y sus discordancias, aunque exista una hipótesis principal.
+- Prioridad de contraste de componentes secundarios y direcciones competidoras.
+- Flexión bilateral de cadera activa/pasiva separadas como registros, agrupadas como una familia para no contarlas dos veces como hallazgos independientes.
+- Posibilidad de documentar extensión lumbar en flexión unilateral de cadera y rotación de cadera prona. No deducir extensión por dolor.
+- Síntoma familiar presente con basal desconocido: permite documentar respuesta al retest sin inventar una provocación.
+- Distribución del síntoma durante y respuesta al terminar el gesto: son campos descriptivos, no ponderaciones no validadas.
 
-## Auditoría reproducible
-Node 22+ (no hay dependencias):
-- `npm test`: 42 tests unitarios y smoke de interfaz mediante DOM e IndexedDB simulados. Pasaron los 42 tests y la simulación.
-- `npm run audit`: seis casos del capítulo lumbar de Sahrmann, codificados en `audit/cases.mjs` y `audit/cases-v021.mjs`, con resultado previo en `audit/results.txt`.
-- El audit trabaja con las cinco comprobaciones de seguridad desconocidas donde el libro no las documenta, sin autorización clínica. Devuelve cinco pendientes y el bloqueo por traumatismo. SOLO para examinar el clasificador, se simula la apertura de la puerta para los cinco casos no bloqueados, y se compara con el libro. Nunca utilizar esa simulación como cribado real.
-- Resultado: los cinco casos comparables coinciden con la dirección descrita por Sahrmann como **patrones orientativos**, ninguno como hipótesis provisional corroborada. El sexto, traumatismo, sigue bloqueado. La prueba de sensibilidad que excluye hallazgos indirectos y alivios no comparables mantiene la concordancia orientativa. Estos casos guiaron el desarrollo; el resultado no mide acierto clínico ni constituye validación independiente. No se usan los diagnósticos de referencia como entrada del motor.
-- Se intentó lanzar Chromium real, pero no estaba disponible el binario en el entorno. Quedan por comprobar el despliegue, hover/tap y service worker en un navegador real. La prueba de simulación no constituye prueba visual, de accesibilidad completa ni de instalación offline real.
+### Cadera (11 hipótesis del apéndice del capítulo 4)
+| Familia de hipótesis | Variante(s) | pp. |
+|---|---|---|
+| Deslizamiento femoral anterior | Sin rotación, con rotación medial, con rotación lateral | 188–193 |
+| Aducción de cadera | Sin y con rotación medial | 192–195 |
+| Deslizamiento femoral lateral | Indicio indirecto | 196–197 |
+| Extensión de cadera | Con extensión de rodilla, con rotación medial | 198–201 |
+| Hipomovilidad femoral con deslizamiento superior | Indicio indirecto | 202–203 |
+| Hipermovilidad femoral accesoria | Indicio indirecto | 204–205 |
+| Rotación lateral de cadera | Patrón fisiológico | 206–207 |
 
-## Arranque local
-En la carpeta que contiene index.html: `python -m http.server 8080` (Windows: también `py -m http.server 8080`). Abre http://localhost:8080, no file://. PWA instalable en HTTPS o localhost; para teléfono utiliza tu GitHub Pages. No requiere compilación. Los archivos de audit y pruebas son para desarrollo, no se cargan en la app web.
+### Hombro/cintura escapular (8 hipótesis)
+| Familia | Hipótesis | pp. |
+|---|---|---|
+| Escapular | Rotación inferior; depresión; abducción; aleteo/inclinación | 264–271 |
+| Glenohumeral | Deslizamiento anterior y superior; rotación medial; hipomovilidad glenohumeral | 272–279 |
 
-## Referencias y límites
-- Sahrmann, S. (2005). *Diagnóstico y tratamiento de las alteraciones del movimiento*. Paidotribo. Traducción de la edición original de 2002. Cap. 3, pp. 79–127; cap. 6, pp. 282–345. PDF aportado: desfase +11 respecto de paginación impresa. No se reproduce el libro ni sus láminas, las ayudas son adaptaciones abreviadas.
-- Sahrmann, Azevedo & Van Dillen (2017), Braz J Phys Ther, 21(6), 391–399. https://doi.org/10.1016/j.bjpt.2017.08.001.
-- Van Dillen et al. (2003). Movement system impairment-based categories for low back pain: stage 1 validation. https://doi.org/10.2519/jospt.2003.33.3.126.
-- Van Dillen, Maluf & Sahrmann (2009). Further examination of modifying patient-preferred movement and alignment strategies in patients with low back pain during symptomatic tests. https://doi.org/10.1016/j.math.2007.09.012.
-- NICE NG59, https://www.nice.org.uk/guidance/ng59/chapter/recommendations. El bloque de seguridad no es un triaje completo y no descarta patologías.
+Todos los módulos incluyen contexto, cribado de seguridad, índice de maniobras, registro primario, indicios directos/indirectos, síntomas, retest por componente, comparación y guía de exploración pendiente. Cada maniobra incluye ayuda con posición, ejecución abreviada, observaciones, modificaciones, referencias de páginas e ilustración propia. Las imágenes son **esquemas de posición y región**, no láminas editoriales, no mediciones anatómicas exactas ni indicaciones de contacto manual, fuerzas, o ángulos. Las pruebas pasivas y accesorias son solo registros de valoraciones cualificadas cuando están indicadas; no se enseñan movilizaciones ni maniobras de inestabilidad.
 
-Antes de utilizar información clínica real: validación independiente, revisión clínica, privacidad, control de acceso, cifrado, consentimiento y cumplimiento aplicable. La publicación del código en GitHub no implica autenticación ni cifrado de los datos. Mantener el desarrollo con casos ficticios o casos del libro anonimizados; no introducir identificadores ni subir copias JSON. El siguiente paso es probar narrativas nuevas y evaluar concordancia entre profesionales, no ajustar reglas para forzar coincidencias.
+## Cómo usar
+1. Elegir región. En cadera y hombro, seleccionar derecha o izquierda.
+2. Introducir un código pseudónimo, contexto y síntomas referidos. No registrar nombres, datos identificables ni resultados de pacientes sin revisar protección de datos.
+3. Completar seguridad. Si hay una alerta o duda, detener; no se habilita el algoritmo. Un cribado negativo no descarta enfermedad. La aplicación no determina competencia profesional.
+4. Seleccionar pruebas toleradas y apropiadas. Usar la (i) con ratón, teclado o tocar en móvil. Documentar lo observado, incluso si es desconocido; una omisión no equivale a negativo. No insistir en síntomas intensos ni realizar técnicas no aprendidas.
+5. Contrastar hipótesis: analizar las pruebas favorables, discordantes y pendientes. El orden sugerido es documentación orientativa, no prescripción. Tras un cambio de síntoma preocupante, interrumpir y revisar seguridad.
+6. Resumen por componentes, matriz de hipótesis y registro detallado; puedes imprimir a PDF y guardar/retomar localmente.
+
+### Reglas del prototipo
+Los umbrales son heurísticas de esta aplicación, no una escala de Sahrmann validada. No se asignan probabilidades.
+- Directo: solo alteración de un movimiento fisiológico realmente observado en la región/lado. Una postura o una compensación no demuestran causalidad.
+- La corroboración provisional exige dos familias/tipos de tareas independientes y un retest comparable favorable de la dirección aislada, o corrección conjunta comparable en un patrón combinado con los componentes observados en la misma tarea pertinente. No se suman automáticamente ambos lados o variantes de una misma tarea. Los hallazgos indirectos no se convierten en confirmación.
+- Un componente repetido y sintomático sin corrección comparable puede orientar, pero no confirmar. Hallazgos aislados/asintomáticos solo se muestran como observación.
+- La prueba de primaria se compara con síntoma familiar inmediatamente previo. 0→0 es ausencia; 4→0 es disminución; dolor presente sin basal conocido permite registrar la comparación posterior, no se registra como empeoramiento automático. La distribución y persistencia se documentan sin puntuar. Valoración de seguridad siempre independiente.
+- Cadera/hombro: los deslizamientos accesorios son indirectos aunque por error se seleccione base directa. La hipomovilidad de cadera requiere datos pasivos cualificados; glenohumeral requiere limitación activa/pasiva en dos planos. No se infiere lesión labral, capsulitis, pinzamiento, neuropatía, tendinopatía, ni otro diagnóstico tisular. Corroborar una estrategia observable (p. ej. aducción) no demuestra la causa del dolor.
+- Las hipótesis que pueden coexistir se muestran juntas en contraste, sin forzar etiqueta única. En hombro se distingue familia escapular de humeral. Un retest adverso o comparable sin mejora es visible y limita la conclusión. Si la persona no presenta síntomas, el resultado es descriptivo, no un síndrome doloroso.
+- Los módulos extras incluyen cribado específico de cadera (incapacidad de carga, dolor súbito severo, fiebre/calor, sospecha de lesión ósea o cirugía) y hombro (sospecha cardiopulmonar, dolor súbito severo, deformidad, déficit o fiebre, cirugía/trauma). No exhaustivo. Si existen banderas de emergencia, no continuar.
+
+## Instalación / GitHub Pages
+**Primero exporta una copia JSON desde la versión anterior** (Datos > Exportar JSON). Conserva tu repo y dirección. Descomprime este paquete y sube/reemplaza los archivos dentro de la raíz del repositorio MSI, **no la carpeta contenedora ni un ZIP dentro del repo**. Mantén activado Pages en la misma rama y directorio que ya utilizas. Espera al despliegue. Carga la app en línea; si ves 0.3.0, recarga la página y, si hace falta, cierra las pestañas de la PWA y vuelve a abrirla. La caché del service worker cambia a `msilab-v0.4.0`.
+No borres los datos locales del sitio al actualizar. La base IndexedDB previa `msi-lab-local` y el almacén `state` se conservan; valoraciones sin región se interpretan como lumbar. La nueva prueba lumbar puede hacer que una valoración antes completa muestre un registro adicional pendiente. Las valoraciones de v0.4.0 de cadera/hombro no son compatibles con una versión anterior que no conoce esos módulos; conserva la copia anterior. El importador añade IDs nuevos y no sobrescribe existentes. No requiere cuenta y no envía datos al servidor. Puede funcionar sin conexión después de la carga e instalación correctas del service worker; la actualización efectiva necesita conexión.
+
+En local, con Python 3 (no abrir index.html como file://):
+```sh
+python3 -m http.server 8080
+```
+Abrir http://localhost:8080. En Android Chrome, abrir el sitio HTTPS y utilizar Instalar aplicación/Añadir a pantalla de inicio.
+El almacenamiento es local al origen y navegador. No está cifrado por la aplicación ni tiene autenticación/sincronización, no guardes datos identificables ni subas copias al repositorio público. Exports JSON sin cifrar: protege las copias.
+
+## Comprobaciones y auditoría
+Node.js moderno (>=20), sin dependencias externas:
+```sh
+npm test
+node audit/run.mjs
+node audit/run-external.mjs
+node audit/run-regional.mjs
+```
+68 pruebas automatizadas pasaron: lógica, seguridad, lateralidad, retests, referencias de imagen y caché, entre otras. Dos smoke tests simulados de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, registro de ambos tipos y ayudas. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
+La auditoría externa lumbar (mismos datos codificados en 0.3.0) conserva 2 coincidencias provisionales, 1 discordancia y 1 no concluyente; 2 controles de seguridad bloqueados. No se han ajustado reglas para obtener 4/4. Los 5 casos del libro lumbar clasificables conservan salida orientativa coincidente y el caso con trauma queda bloqueado.
+En los cuatro casos nuevos reconstruidos del libro, 1 coincidencia orientativa y 3 no concluyentes. No es una muestra independiente ni una validación clínica. Consulta AUDITORIA.md y los registros íntegros de `audit/`.
+
+## Fuentes
+- Sahrmann, S. (2005). Diagnóstico y tratamiento de las alteraciones del movimiento. Paidotribo. Ed. original 2002. Capítulos 3–6. Solo se incluyen explicaciones y esquemas originales; consultar el libro.
+- Sahrmann, Azevedo & Van Dillen (2017). Diagnosis and treatment of movement system impairment syndromes. Braz J Phys Ther, 21(6), 391–399. https://doi.org/10.1016/j.bjpt.2017.08.001.
+- Seguridad lumbar: https://www.nice.org.uk/guidance/ng59/chapter/recommendations
+- Seguridad cadera: https://www.nhs.uk/symptoms/hip-pain/ y https://www.nhs.uk/conditions/broken-hip/
+- Seguridad hombro: https://www.nhs.uk/symptoms/shoulder-pain/ y https://www.nhs.uk/conditions/heart-attack/
+- Casos externos lumbares: las referencias y motivos de exclusión están en audit/external-refs.mjs.

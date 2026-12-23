@@ -1,5 +1,5 @@
 /* Adaptación original; no es una transcripción ni un algoritmo MSI validado. */
-export const VERSION='0.3.0';
+export const VERSION='0.4.0';
 export const directions={F:'Flexión',E:'Extensión',R:'Rotación / componente asimétrico'};
 export const patterns={F:'Flexión lumbar',E:'Extensión lumbar',R:'Rotación lumbar',FR:'Rotación–flexión lumbar',ER:'Rotación–extensión lumbar'};
 export const flags=[
@@ -16,17 +16,18 @@ test('return','Bipedestación','Retorno a posición erguida','Registrar el retor
 test('sidebend','Bipedestación','Inclinación lateral','Registrar cada lado por separado en un recorrido tolerado.','Observar asimetría y reproducción de síntomas familiares; no inferir automáticamente la dirección patológica.',['R'],'122, 126; cap. 6',true),
 test('sitting','Sedestación','Alineación y posición lumbar','Comparar, cuando proceda, la postura habitual y una postura modificada tolerada.','Registrar flexión, extensión o asimetría y cambios de síntomas.',['F','E','R'],'118, 120, 124, 126; cap. 6'),
 test('knee','Sedestación','Extensión de rodilla','Valorar el movimiento de una pierna en sedestación.','Registrar si el movimiento de la pierna se acompaña de flexión o rotación lumbopélvica.',['F','R'],'118, 124, 328; cap. 6',true),
-test('supine','Decúbito supino','Flexión de cadera','Registrar la flexión de cadera con rodilla flexionada, en un recorrido tolerado.','Observar aparición de flexión lumbar o rotación pélvica durante el movimiento.',['F','R'],'118, 122, 124; cap. 6',true),
+test('supine','Decúbito supino','Flexión de cadera','Registrar la flexión de cadera con rodilla flexionada, en un recorrido tolerado.','Observar flexión, extensión lumbar o rotación pélvica durante el movimiento.',['F','E','R'],'118, 122, 124; cap. 6',true),
 test('fallout','Decúbito supino','Apertura de cadera con rodilla flexionada','Valorar abducción y rotación externa de cadera partiendo de flexión.','Observar cuándo aparece la rotación lumbopélvica en relación con el movimiento de la cadera.',['R'],'122, 124, 126; cap. 6',true),
 test('sidehip','Decúbito lateral','Rotación externa de cadera','Registrar el movimiento en decúbito lateral si es tolerado.','Observar rotación de la pelvis acompañando a la cadera.',['R'],'122, 124, 126; cap. 6',true),
 test('proneknee','Decúbito prono','Flexión de rodilla','Registrar una flexión de rodilla tolerada.','Observar extensión o rotación lumbopélvica durante el movimiento.',['E','R'],'126, 316; cap. 6',true),
 test('pronehip','Decúbito prono','Extensión de cadera','Registrar el movimiento de la cadera con rodilla extendida, sin forzar.','Observar si la extensión de cadera se acompaña de extensión o rotación lumbopélvica.',['E','R'],'120, 122, 126, 320; cap. 6',true),
-test('pronerot','Decúbito prono','Rotación de cadera','Registrar rotación de cadera, distinguiendo sentido y lado en las notas.','Observar el inicio de la rotación pélvica en relación con la rotación de cadera.',['R'],'122, 124, 126, 316; cap. 6',true),
+test('pronerot','Decúbito prono','Rotación de cadera','Registrar rotación de cadera, distinguiendo sentido y lado en las notas.','Observar el inicio de la rotación pélvica y posible extensión lumbar en relación con la rotación de cadera.',['E','R'],'122, 124, 126, 316; cap. 6',true),
 test('rockback','Cuadrupedia','Desplazamiento hacia atrás','Valorar el desplazamiento del peso hacia las caderas en un rango tolerado.','Observar si aparece flexión lumbar relativa o movimiento asimétrico.',['F','R'],'118, 124; cap. 6'),
 test('arm','Cuadrupedia','Elevación de un brazo','Registrar la elevación unilateral, si procede.','Observar rotación lumbar o asimetría que acompaña el gesto.',['R'],'122, 124, 328–329; cap. 6',true),
 test('stance','Bipedestación','Apoyo monopodal','Registrar el apoyo sobre una pierna con asistencia si es necesaria y segura.','Observar inclinación del tronco, rotación e inclinación de pelvis; no confundir hallazgos de cadera con hallazgos lumbares.',['R'],'288–289',true),
 test('trunkrot','Bipedestación','Rotación del tronco','Registrar el giro tolerado hacia cada lado.','Distinguir la contribución torácica, lumbar y pélvica; registrar la asimetría si se observa.',['R'],'292–293',true),
-test('doublehip','Decúbito supino','Flexión bilateral de caderas','Registrar flexión simultánea de caderas con rodillas flexionadas, sin presión adicional ni forzar.','Observar si la zona lumbar entra en flexión y cuándo cambia la posición del sacro.',['F'],'292–293'),
+test('doublehip','Decúbito supino','Flexión bilateral activa de caderas','Registrar flexión simultánea de caderas con rodillas flexionadas, sin presión adicional ni forzar.','Observar si la zona lumbar entra en flexión y cuándo cambia la posición del sacro.',['F'],'292–293'),
+test('doublehippassive','Decúbito supino','Flexión bilateral pasiva de caderas','Solo si el profesional está cualificado y la movilización pasiva es apropiada, sin presión adicional ni forzar.','Distinguir flexión lumbar observada de dolor durante flexión de cadera. No equiparar al gesto activo.',['F','R'],'292–293; Van Dillen et al. 2005, tabla 5'),
 test('supinelegs','Decúbito supino','Posición de las piernas en supino','Observar la alineación lumbar con piernas apoyadas en una postura tolerada. Comparar posiciones solo si procede.','Diferenciar flexión y extensión lumbar de cambios de posición de las piernas.',['F','E'],'296–297, 339–340'),
 test('sideabd','Decúbito lateral','Abducción de cadera','Registrar una elevación lateral tolerada de la pierna superior.','Observar inclinación lateral y rotación de la pelvis durante el gesto.',['R'],'312–313',true),
 test('rockforward','Cuadrupedia','Desplazamiento hacia delante','Registrar un desplazamiento anterior suave desde cuadrupedia.','Observar cambios lumbares, especialmente extensión localizada durante el gesto.',['E'],'326–327'),
@@ -35,15 +36,16 @@ test('pronealign','Decúbito prono','Alineación en prono y apoyo','Registrar la
 test('quadalign','Cuadrupedia','Alineación inicial en cuadrupedia','Registrar la postura cómoda inicial, separada del desplazamiento anterior o posterior.','Flexión, extensión o asimetría presentes en reposo y su relación con el síntoma habitual.',['F','E','R'],'91, 108, 114; 326–327')
 ];
 // Orden de exploración por posición: observar alineación inicial antes del movimiento.
-const order=['standalign','forward','return','sidebend','trunkrot','stance','sitting','knee','supinelegs','supine','fallout','doublehip','sidehip','sideabd','pronealign','proneknee','pronehip','pronerot','quadalign','rockback','rockforward','arm'];
+const order=['standalign','forward','return','sidebend','trunkrot','stance','sitting','knee','supinelegs','supine','fallout','doublehip','doublehippassive','sidehip','sideabd','pronealign','proneknee','pronehip','pronerot','quadalign','rockback','rockforward','arm'];
 tests.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 export const trials=tests.flatMap(t=>t.side?['D','I'].map(side=>({...t,key:t.id+side,side})): [{...t,key:t.id,side:''}]);
-export const symptoms={worse:'Aparece o aumenta el síntoma habitual',same:'El síntoma habitual permanece igual',none:'No aparece el síntoma habitual (0 → 0)',better:'Disminuye o desaparece el síntoma habitual',unclear:'Respuesta dudosa o diferente'};
+export const symptoms={worse:'Aparece o aumenta el síntoma habitual',same:'El síntoma habitual permanece igual',none:'No aparece el síntoma habitual (0 → 0)',better:'Disminuye o desaparece el síntoma habitual',present:'Síntoma habitual presente; cambio basal desconocido',unclear:'Respuesta dudosa o diferente'};
 export const symptomExamples={
  worse:'0 → 4, o 2 → 5: aparece o aumenta la molestia que ya conoce.',
  same:'3 → 3: existía antes y no cambia.',
  none:'0 → 0: no estaba presente justo antes y tampoco aparece.',
  better:'4 → 1, o 4 → 0: existía antes y se reduce o desaparece.',
+ present:'Hay síntoma habitual durante la posición o gesto, pero no se midió cómo estaba justo antes; permite comparar una modificación, no afirmar provocación.',
  unclear:'No puede compararse, no se identifica o aparece una molestia diferente.'
 };
 export const historyItems=[
@@ -67,15 +69,16 @@ export function getRetests(r){
  return r.retest&&r.retest!=='skip'?[{dirs:r.correct||[],outcome:r.retest,note:'',pain:'',quality:'unknown'}]:[];
 }
 const validDirs=(t,r,d)=>Array.isArray(d)&&d.length>0&&new Set(d).size===d.length&&d.every(x=>t.dirs.includes(x)&&r.obs.includes(x));
-export function symptomHasRetest(r){return r?.symptom==='worse'||(r?.symptom==='same'&&r.symptomPresent===true&&!(r.primaryPain!==undefined&&r.primaryPain!==''&&Number(r.primaryPain)===0));}
+export function symptomHasRetest(r){return r?.symptom==='worse'||((r?.symptom==='present'||(r?.symptom==='same'&&r.symptomPresent===true))&&!(r.primaryPain!==undefined&&r.primaryPain!==''&&Number(r.primaryPain)===0));}
 export function validTrial(t,r){
  if(!r||!['done','skip'].includes(r.status))return false;
  if(r.status==='skip')return typeof r.notes==='string'&&!!r.notes.trim();
  if(!Array.isArray(r.obs)||!r.obs.length||new Set(r.obs).size!==r.obs.length||!r.obs.every(d=>['N','U',...t.dirs].includes(d))||(r.obs.some(d=>d==='N'||d==='U')&&r.obs.length!==1)||!Object.hasOwn(symptoms,r.symptom))return false;
+ if(r.symptom==='present'&&r.primaryPain!==undefined&&r.primaryPain!==''&&Number(r.primaryPain)===0)return false;
  if(r.obsBasis!==undefined&&r.obsBasis!==''&&!Object.hasOwn(observationBases,r.obsBasis))return false;
  const rs=getRetests(r);
  if(rs.length&&!symptomHasRetest(r))return false;
- return rs.length<=7&&rs.every(x=>x&&validDirs(t,r,x.dirs)&&Object.hasOwn(retests,x.outcome)&&x.outcome!=='skip'&&(x.quality===undefined||Object.hasOwn(retestQualities,x.quality)))&&new Set(rs.map(x=>[...x.dirs].sort().join(''))).size===rs.length;
+ return rs.length<=7&&rs.every(x=>x&&validDirs(t,r,x.dirs)&&Object.hasOwn(retests,x.outcome)&&x.outcome!=='skip'&&(x.quality===undefined||Object.hasOwn(retestQualities,x.quality)))&&new Set(rs.map(x=>[...x.dirs].sort().join('|'))).size===rs.length;
 }
 // Las reglas siguientes son heurísticas de documentación propias, NO una escala clínica validada.
 // Una etiqueta orientativa exige un patrón observado más alguna relación sintomática.
@@ -89,18 +92,18 @@ export function evaluate(c){
  for(const t of trials){
    const r=c.results?.[t.key];if(!validTrial(t,r))continue;
    complete++;if(r.status!=='done'){omitted.push({key:t.key,name:t.name,reason:r.notes});continue;}done++;
-   const key=t.name+(t.side?' · '+t.side:'');
+   const key=t.name+(t.side?' · '+t.side:'');const family=t.id==='doublehippassive'?'doublehip':t.id;
    const obs=r.obs.filter(d=>details[d]),mods=getRetests(r);
    const basis=r.obsBasis||'unknown';
    for(const d of obs){
-     const x=details[d],entry={id:t.id,key};x.observed.push(entry);
+     const x=details[d],entry={id:family,key};x.observed.push(entry);
      if(basis==='direct')x.direct.push(entry);
      else if(basis==='proxy')x.indirect.push(entry);
      else x.unverified.push(entry);
      if(!symptomHasRetest(r))continue;
      // Los indicios pélvicos indirectos no constituyen una provocación lumbar atribuible.
      if(basis!=='proxy'&&r.symptom==='worse'){
-       if(obs.length===1){x.provoked.push(key);x.provocationTypes.push(t.id);if(basis==='direct')x.provokedDirect.push(key);}
+       if(obs.length===1){x.provoked.push(key);x.provocationTypes.push(family);if(basis==='direct')x.provokedDirect.push(key);}
        else x.mixed.push(key);
      }
      const single=mods.filter(m=>m.dirs.length===1&&m.dirs[0]===d);
@@ -174,18 +177,20 @@ export function evaluate(c){
      else {kind='suggestive';label='Orientativo · '+patterns[pattern]+(discordant?' (discordancia)':'');}
    }
  }
+ const components=Object.entries(details).map(([key,x])=>({key,label:directions[key],state:x.supported?'corroborated':x.suggested?'orientative':x.observed.length?'observed':'unrecorded',types:x.directDistinct,observed:x.distinct,discordant:!!(x.notRelieved.length||x.adverse.length||x.historyAgainst.length),relief:x.relieved.length,provocation:x.provoked.length}));
+ if(pattern&&components.some(x=>x.state==='observed'&&x.types>=2&&!pattern.includes(x.key)))reasons.push('Hay un componente observado repetidamente que aún no está corroborado. Contrástalo; no lo conviertas automáticamente en un patrón combinado.');
  if(c.mode==='asymptomatic'){kind='descriptive';label='Registro descriptivo sin síntomas';pattern=null;reasons=[];}
- return {kind,label,pattern,details,combined,combinedAgainst,combinedQualified,supported,suggested,tentative,complete,done,omitted,total:trials.length,reasons};
+ return {kind,label,pattern,components,details,combined,combinedAgainst,combinedQualified,supported,suggested,tentative,complete,done,omitted,total:trials.length,reasons};
 }
 export function newCase(mode='symptomatic'){
- return {id:crypto.randomUUID(),date:new Date().toISOString().slice(0,10),code:'',mode,context:'',baseline:'',history:{},flags:{},authorized:false,results:{},notes:'',version:VERSION};
+ return {region:'lumbar',id:crypto.randomUUID(),date:new Date().toISOString().slice(0,10),code:'',mode,context:'',baseline:'',history:{},flags:{},authorized:false,results:{},notes:'',version:VERSION};
 }
 
 // Prioriza documentación de hallazgos, no decisiones diagnósticas ni indicaciones clínicas.
 export function suggestNext(c,excludeKey=''){
  if(safety(c)!=='clear'||c.paused)return [];
  const e=evaluate(c),remaining=trials.filter(t=>t.key!==excludeKey&&!validTrial(t,c.results?.[t.key]));
- const independent=(d,t)=>!e.details[d]?.observed.some(x=>x.id===t.id);
+ const independent=(d,t)=>!e.details[d]?.observed.some(x=>x.id===(t.id==='doublehippassive'?'doublehip':t.id));
  const core=['standalign','forward','return','sitting','sidebend','stance'];
  return remaining.map((t,i)=>{
    let priority=0, reason='Completar cobertura de posiciones y movimientos pendientes.';
@@ -196,7 +201,9 @@ export function suggestNext(c,excludeKey=''){
    else {
     for(const d of t.dirs){
      const x=e.details[d];let p=0,why='';
-     if(x.notRelieved.length||x.adverse.length){p=55;why='Contrastar la respuesta discordante en '+directions[d].toLowerCase()+' sin insistir en maniobras no toleradas.';}
+     if(x.notRelieved.length||x.adverse.length){p=65;why='Contrastar la respuesta discordante en '+directions[d].toLowerCase()+' sin insistir en maniobras no toleradas.';}
+     else if(x.directDistinct>=2&&!x.supported&&independent(d,t)){p=54;why='Contrastar el componente repetido aún no corroborado: '+directions[d].toLowerCase()+'.';}
+     else if(e.kind==='ambiguous'&&x.suggested&&independent(d,t)){p=49;why='Diferenciar direcciones sintomáticas en conflicto: '+directions[d].toLowerCase()+'.';}
      else if(x.observed.length&&independent(d,t)&&!x.supported){p=44;why='Buscar un hallazgo independiente para contrastar '+directions[d].toLowerCase()+'.';}
      else if(x.observed.length&&!x.relieved.length){p=37;why='Documentar la respuesta sintomática en otra situación para '+directions[d].toLowerCase()+'.';}
      else if(!x.observed.length){p=24;why='Explorar una dirección todavía poco documentada: '+directions[d].toLowerCase()+'.';}
