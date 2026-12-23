@@ -102,12 +102,11 @@ test('suggestive flexion and extension compete: no single label',()=>{
 test('check new data never bypass emergency or asymptomatic blocks',()=>{
  let c=fixture();observe(c,'standalign','E');observe(c,'forward','U','better','unknown');observe(c,'return','U','worse','unknown');c.flags.neu='yes';assert.equal(evaluate(c).kind,'emergency');c.flags.neu='no';c.mode='asymptomatic';assert.equal(evaluate(c).kind,'descriptive');assert.equal(evaluate(c).pattern,null);
 });
-test('new alignment guides and illustrations are fully present in app cache',async()=>{
+test('alignment protocols remain available without generated illustrations',async()=>{
  const fs=await import('node:fs/promises');
  const sw=await fs.readFile(new URL('./sw.js',import.meta.url),'utf8');
- for(const t of tests.filter(t=>t.id.endsWith('align'))){
-  for(const name of [t.id,t.id+'-mod',...t.dirs.map(d=>t.id+'-mod-'+d)]){let f='./assets/'+name+'.png';assert.ok(sw.includes(f),f);assert.ok((await fs.stat(new URL(f,import.meta.url))).size>100);}
- }
+ for(const t of tests.filter(t=>t.id.endsWith('align'))){assert.ok(guides[t.id].position);for(const d of t.dirs)assert.ok(guides[t.id].changes[d]);}
+ assert.ok(sw.includes('./guide.js'));assert.ok(!sw.includes('./assets/'));
 });
 
 test('proxy-associated relief cannot upgrade otherwise asymptomatic findings',()=>{

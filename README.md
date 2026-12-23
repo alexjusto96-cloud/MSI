@@ -1,4 +1,4 @@
-# MSI Lab · PWA v0.4.0
+# MSI Lab · PWA v0.5.0
 Cuaderno local de valoración y contraste de hipótesis **funcionales**, inspirado en el marco de las alteraciones del movimiento (MSI) de Shirley Sahrmann. Prototipo experimental personal. No diagnostica lesiones, no sustituye evaluación sanitaria y no se ha validado para decisiones clínicas.
 
 ## Módulos de esta edición
@@ -38,7 +38,7 @@ Flexión, extensión, rotación, rotación-flexión y rotación-extensión. Camb
 | Escapular | Rotación inferior; depresión; abducción; aleteo/inclinación | 264–271 |
 | Glenohumeral | Deslizamiento anterior y superior; rotación medial; hipomovilidad glenohumeral | 272–279 |
 
-Todos los módulos incluyen contexto, cribado de seguridad, índice de maniobras, registro primario, indicios directos/indirectos, síntomas, retest por componente, comparación y guía de exploración pendiente. Cada maniobra incluye ayuda con posición, ejecución abreviada, observaciones, modificaciones, referencias de páginas e ilustración propia. Las imágenes son **esquemas de posición y región**, no láminas editoriales, no mediciones anatómicas exactas ni indicaciones de contacto manual, fuerzas, o ángulos. Las pruebas pasivas y accesorias son solo registros de valoraciones cualificadas cuando están indicadas; no se enseñan movilizaciones ni maniobras de inestabilidad.
+Todos los módulos incluyen contexto, cribado de seguridad, índice de maniobras, registro primario, indicios directos/indirectos, síntomas, retest por componente, comparación y guía de exploración pendiente. Cada maniobra incluye ayuda con posición, ejecución abreviada, observaciones, modificaciones, referencias de páginas. En v0.5 se retiran los dibujos propios: se ofrece un catálogo audiovisual público editable, inicialmente vacío. Las pruebas pasivas y accesorias son solo registros de valoraciones cualificadas cuando están indicadas; no se enseñan movilizaciones ni maniobras de inestabilidad.
 
 ## Cómo usar
 1. Elegir región. En cadera y hombro, seleccionar derecha o izquierda.
@@ -77,7 +77,7 @@ node audit/run.mjs
 node audit/run-external.mjs
 node audit/run-regional.mjs
 ```
-68 pruebas automatizadas pasaron: lógica, seguridad, lateralidad, retests, referencias de imagen y caché, entre otras. Dos smoke tests simulados de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, registro de ambos tipos y ayudas. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
+72 pruebas automatizadas de lógica, seguridad, lateralidad, retests, protocolos, catálogo audiovisual y caché. Dos smoke tests simulados de interfaz pasaron, incluyendo un expediente antiguo, selección de módulos, registro de ambos tipos y ayudas. No se ha comprobado el navegador real en esta ejecución: Chromium no pudo iniciarse en el entorno. Validar visualmente en tu PWA real antes de usarla.
 La auditoría externa lumbar (mismos datos codificados en 0.3.0) conserva 2 coincidencias provisionales, 1 discordancia y 1 no concluyente; 2 controles de seguridad bloqueados. No se han ajustado reglas para obtener 4/4. Los 5 casos del libro lumbar clasificables conservan salida orientativa coincidente y el caso con trauma queda bloqueado.
 En los cuatro casos nuevos reconstruidos del libro, 1 coincidencia orientativa y 3 no concluyentes. No es una muestra independiente ni una validación clínica. Consulta AUDITORIA.md y los registros íntegros de `audit/`.
 
@@ -88,3 +88,17 @@ En los cuatro casos nuevos reconstruidos del libro, 1 coincidencia orientativa y
 - Seguridad cadera: https://www.nhs.uk/symptoms/hip-pain/ y https://www.nhs.uk/conditions/broken-hip/
 - Seguridad hombro: https://www.nhs.uk/symptoms/shoulder-pain/ y https://www.nhs.uk/conditions/heart-attack/
 - Casos externos lumbares: las referencias y motivos de exclusión están en audit/external-refs.mjs.
+
+
+## v0.5 — Vídeos de referencia publicados para todos
+
+1. En Protocolo, selecciona región y abre una maniobra. Pulsa la i junto a Protocolo, Modificación general o la dirección concreta. También se puede entrar desde una valoración.
+2. Pulsa Añadir vídeo, pega un enlace de YouTube y escribe inicio y fin (mm:ss, hh:mm:ss o segundos). La variante de modificación permite seleccionar varias direcciones simultáneamente.
+3. Guarda en borrador y prueba el reproductor. Repite con las demás maniobras. Los borradores se mantienen en memoria durante la sesión; no cambian el sitio publicado. Evita recargar antes de descargar el catálogo.
+4. En Protocolo, pulsa Descargar videos.json. Sube ese archivo, reemplazando el existente en la raíz del repositorio MSI, y confirma el commit en la rama que publica GitHub Pages. Solo usuarios con permisos de escritura pueden publicar. La app no pide credenciales ni tokens.
+5. Tras el despliegue, recarga la app. Cada dispositivo obtiene el catálogo publicado desde GitHub Pages; si está sin conexión, conserva la última copia cacheada. Si vas a editar, hazlo con conexión y sobre la última versión publicada para evitar sobreescribir cambios de otra persona.
+6. Si actualizas el código en futuras versiones, conserva tu videos.json existente en lugar de reemplazarlo por el catálogo vacío de un paquete nuevo.
+
+Los enlaces y los intervalos son públicos. No añadas vídeos privados de pacientes ni información identificativa. El archivo de catálogo no contiene expedientes, ni accede a IndexedDB. El reproductor se carga solo al pulsar Reproducir; necesita conexión, y algunos vídeos pueden impedir la inserción. El inicio es aproximado por los fotogramas clave de YouTube. Los protocolos escritos y el algoritmo permanecen disponibles sin conexión. El enlace externo no limita el final.
+
+Al actualizar desde v0.4, puedes eliminar del repositorio la carpeta assets/ de dibujos generados; ya no se usa ni se incluye en el paquete. Conserva los iconos de aplicación, el manifiesto y tus valoraciones locales. El service worker elimina las cachés antiguas. Esta actualización no cambia las reglas clínicas ni añade una nueva validación clínica.

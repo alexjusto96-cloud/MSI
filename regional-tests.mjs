@@ -8,19 +8,18 @@ const clear=(m,side='D')=>({...m.create(),side,flags:Object.fromEntries(m.flags.
 const rec=(obs,symptom='worse',basis='direct',mods=[])=>({status:'done',obs,obsBasis:basis,symptom,notes:'',correct:[],retest:'skip',retestRecords:mods});
 const mod=(dirs,outcome='better',quality='comparable')=>({dirs,outcome,quality});
 const put=(c,key,obs,opts={})=>c.results[key]=rec(obs,opts.symptom??'worse',opts.basis??'direct',opts.mods??[mod(obs)]);
-test('all three catalogues have unique test keys, protocol help and cached figures',async()=>{
+test('all three catalogues have unique test keys, protocol help and public video catalogue',async()=>{
  const sw=await fs.readFile(new URL('./sw.js',import.meta.url),'utf8');
  for(const m of Object.values(modules)){
   assert.equal(new Set(m.trials.map(t=>t.key)).size,m.trials.length);
   for(const t of m.tests){
    const g=m.guides[t.id];assert.ok(g,t.id);assert.ok(g.position&&g.steps&&g.look&&g.refs,t.id);
    for(const d of t.dirs)assert.ok(g.changes[d],t.id+' '+d);
-   for(const name of [t.id,t.id+'-mod',...t.dirs.map(d=>t.id+'-mod-'+d)]){
-    const src='./assets/'+name+'.png';assert.ok(sw.includes(src),src);assert.ok((await fs.stat(new URL(src,import.meta.url))).size>100,src);
-   }
+
   }
  }
- for(const f of ['hip.js','shoulder.js','modules.js','regional-engine.js','regional-guides.js'])assert.ok(sw.includes('./'+f));
+ assert.ok(!sw.includes('./assets/'));
+ for(const f of ['hip.js','shoulder.js','modules.js','regional-engine.js','regional-guides.js','media.js','media-ui.js','videos.json'])assert.ok(sw.includes('./'+f));
 });
 test('legacy region defaults to lumbar and keeps identifier and result',()=>{
  let c=clear(lumbar);delete c.region;put(c,'forward',['F']);assert.equal(moduleFor(c),lumbar);assert.equal(evaluateCase(c).complete,1)

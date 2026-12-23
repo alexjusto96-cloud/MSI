@@ -58,4 +58,4 @@ export const patternSpecs={
 export const patterns=Object.fromEntries(Object.entries(patternSpecs).map(([k,p])=>[k,p.n]));
 const engine=createRegionalEngine({directions,flags,trials,patternSpecs,patterns,proxy,regionLabel:'hombro',documentary:new Set(['saccessory']),passiveTests:new Set(['ssupflexpass','sabdpass','srotpass']),initialTests:new Set(['sstand','sflex','sabd','sreturn'])});
 export const {safety,evaluate,patternMatrix,suggestNext}=engine;
-export const newShoulderCase=(mode='symptomatic')=>({...newCase(mode),region:'shoulder',side:'',version:'0.4.0'});
+export const newShoulderCase=(mode='symptomatic')=>({...newCase(mode),region:'shoulder',side:'',version:'0.5.0'});
