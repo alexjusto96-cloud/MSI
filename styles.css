@@ -22,3 +22,10 @@
 .symptom-dot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px;background:#a0a9a4}
 .symptom-choice.worse .symptom-dot{background:#c66c64}.symptom-choice.same .symptom-dot{background:#bf9b45}.symptom-choice.none .symptom-dot{background:#6d9d7a}.symptom-choice.better .symptom-dot{background:#5b8fa6}
 @media(max-width:630px){.symptom-choices{grid-template-columns:1fr}.symptom-choice{min-height:0}}
+
+/* v0.3 · historia estructurada, con los mismos componentes y estilo de la aplicación. */
+.history-block{margin-top:24px;padding-top:18px;border-top:1px solid #dfe8e1}
+.history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:12px 0 20px}
+.history-field{display:flex;flex-direction:column;gap:7px;margin:0!important;min-width:0}
+.history-field select{width:100%;margin:0}
+@media(max-width:700px){.history-grid{grid-template-columns:1fr}}

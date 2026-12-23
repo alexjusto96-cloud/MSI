@@ -1,5 +1,5 @@
 /* Adaptación original; no es una transcripción ni un algoritmo MSI validado. */
-export const VERSION='0.2.1';
+export const VERSION='0.3.0';
 export const directions={F:'Flexión',E:'Extensión',R:'Rotación / componente asimétrico'};
 export const patterns={F:'Flexión lumbar',E:'Extensión lumbar',R:'Rotación lumbar',FR:'Rotación–flexión lumbar',ER:'Rotación–extensión lumbar'};
 export const flags=[
@@ -29,8 +29,14 @@ test('trunkrot','Bipedestación','Rotación del tronco','Registrar el giro toler
 test('doublehip','Decúbito supino','Flexión bilateral de caderas','Registrar flexión simultánea de caderas con rodillas flexionadas, sin presión adicional ni forzar.','Observar si la zona lumbar entra en flexión y cuándo cambia la posición del sacro.',['F'],'292–293'),
 test('supinelegs','Decúbito supino','Posición de las piernas en supino','Observar la alineación lumbar con piernas apoyadas en una postura tolerada. Comparar posiciones solo si procede.','Diferenciar flexión y extensión lumbar de cambios de posición de las piernas.',['F','E'],'296–297, 339–340'),
 test('sideabd','Decúbito lateral','Abducción de cadera','Registrar una elevación lateral tolerada de la pierna superior.','Observar inclinación lateral y rotación de la pelvis durante el gesto.',['R'],'312–313',true),
-test('rockforward','Cuadrupedia','Desplazamiento hacia delante','Registrar un desplazamiento anterior suave desde cuadrupedia.','Observar cambios lumbares, especialmente extensión localizada durante el gesto.',['E'],'326–327')
+test('rockforward','Cuadrupedia','Desplazamiento hacia delante','Registrar un desplazamiento anterior suave desde cuadrupedia.','Observar cambios lumbares, especialmente extensión localizada durante el gesto.',['E'],'326–327'),
+test('standalign','Bipedestación','Alineación de pie y comparación apoyada','Registrar la postura habitual y, si procede, una posición tolerada con apoyo.','Distinguir lordosis, flexión o asimetría observadas de la respuesta al cambio de alineación; el apoyo también cambia la carga.',['F','E','R'],'90–94; 118–127; cap. 6'),
+test('pronealign','Decúbito prono','Alineación en prono y apoyo','Registrar la postura inicial y, si es seguro, comparar con apoyo bajo el abdomen.','Observar la alineación lumbar; una mejoría con apoyo no implica necesariamente que la extensión sea la causa.',['F','E','R'],'91, 94, 98, 113; 118–127'),
+test('quadalign','Cuadrupedia','Alineación inicial en cuadrupedia','Registrar la postura cómoda inicial, separada del desplazamiento anterior o posterior.','Flexión, extensión o asimetría presentes en reposo y su relación con el síntoma habitual.',['F','E','R'],'91, 108, 114; 326–327')
 ];
+// Orden de exploración por posición: observar alineación inicial antes del movimiento.
+const order=['standalign','forward','return','sidebend','trunkrot','stance','sitting','knee','supinelegs','supine','fallout','doublehip','sidehip','sideabd','pronealign','proneknee','pronehip','pronerot','quadalign','rockback','rockforward','arm'];
+tests.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 export const trials=tests.flatMap(t=>t.side?['D','I'].map(side=>({...t,key:t.id+side,side})): [{...t,key:t.id,side:''}]);
 export const symptoms={worse:'Aparece o aumenta el síntoma habitual',same:'El síntoma habitual permanece igual',none:'No aparece el síntoma habitual (0 → 0)',better:'Disminuye o desaparece el síntoma habitual',unclear:'Respuesta dudosa o diferente'};
 export const symptomExamples={
@@ -40,6 +46,13 @@ export const symptomExamples={
  better:'4 → 1, o 4 → 0: existía antes y se reduce o desaparece.',
  unclear:'No puede compararse, no se identifica o aparece una molestia diferente.'
 };
+export const historyItems=[
+ ['standing','Permanecer de pie'],['walking','Caminar'],['sitting','Permanecer sentado'],['bend','Inclinarse hacia delante'],['return','Volver a ponerse erguido'],['turn','Girar o inclinarse a un lado'],['rest','Descansar / posición de alivio'],
+ ['F','Flexión lumbar reconocible'],['E','Extensión lumbar reconocible'],['R','Rotación o inclinación lumbar reconocible']
+];
+export const historyResponses={worse:'Aparece / aumenta',better:'Disminuye / desaparece',same:'No cambia',unclear:'No consta / duda'};
+export const observationBases={direct:'Observado directamente en región lumbar o lumbopélvica',proxy:'Indicio indirecto (p. ej., inclinación de pelvis sin verificar lumbar)',unknown:'No se pudo determinar'};
+export const retestQualities={comparable:'Mismo gesto / posición comparable; se verificó la corrección',cointervention:'También cambió apoyo, carga, rango u otra variable',not_comparable:'No comparable: no pudo repetirse o no se verificó la corrección',unknown:'No consta la calidad de la comparación'};
 export const retests={better:'Disminuye o desaparece el síntoma habitual',same:'El síntoma habitual permanece igual',worse:'Aumenta el síntoma habitual',unclear:'Respuesta dudosa o diferente',skip:'No realizado'};
 export function safety(c){
  if(c.flags?.ces==='yes'||c.flags?.neu==='yes')return 'emergency';
@@ -51,77 +64,121 @@ export function safety(c){
 export function getRetests(r){
  if(!r)return [];
  if(Array.isArray(r.retestRecords))return r.retestRecords;
- return r.retest&&r.retest!=='skip'?[{dirs:r.correct||[],outcome:r.retest,note:'',pain:''}]:[];
+ return r.retest&&r.retest!=='skip'?[{dirs:r.correct||[],outcome:r.retest,note:'',pain:'',quality:'unknown'}]:[];
 }
 const validDirs=(t,r,d)=>Array.isArray(d)&&d.length>0&&new Set(d).size===d.length&&d.every(x=>t.dirs.includes(x)&&r.obs.includes(x));
+export function symptomHasRetest(r){return r?.symptom==='worse'||(r?.symptom==='same'&&r.symptomPresent===true&&!(r.primaryPain!==undefined&&r.primaryPain!==''&&Number(r.primaryPain)===0));}
 export function validTrial(t,r){
  if(!r||!['done','skip'].includes(r.status))return false;
  if(r.status==='skip')return typeof r.notes==='string'&&!!r.notes.trim();
  if(!Array.isArray(r.obs)||!r.obs.length||new Set(r.obs).size!==r.obs.length||!r.obs.every(d=>['N','U',...t.dirs].includes(d))||(r.obs.some(d=>d==='N'||d==='U')&&r.obs.length!==1)||!Object.hasOwn(symptoms,r.symptom))return false;
+ if(r.obsBasis!==undefined&&r.obsBasis!==''&&!Object.hasOwn(observationBases,r.obsBasis))return false;
  const rs=getRetests(r);
- if(rs.length&&r.symptom!=='worse')return false;
- return rs.length<=7&&rs.every(x=>x&&validDirs(t,r,x.dirs)&&Object.hasOwn(retests,x.outcome)&&x.outcome!=='skip')&&new Set(rs.map(x=>[...x.dirs].sort().join(''))).size===rs.length;
+ if(rs.length&&!symptomHasRetest(r))return false;
+ return rs.length<=7&&rs.every(x=>x&&validDirs(t,r,x.dirs)&&Object.hasOwn(retests,x.outcome)&&x.outcome!=='skip'&&(x.quality===undefined||Object.hasOwn(retestQualities,x.quality)))&&new Set(rs.map(x=>[...x.dirs].sort().join(''))).size===rs.length;
 }
+// Las reglas siguientes son heurísticas de documentación propias, NO una escala clínica validada.
+// Una etiqueta orientativa exige un patrón observado más alguna relación sintomática.
+// La anamnesis contextualiza; nunca convierte por sí sola una postura en una dirección patológica.
 export function evaluate(c){
  const gate=safety(c);
  if(gate!=='clear')return {kind:gate,label:gate==='emergency'?'Detener · evaluación urgente':gate==='review'?'Detener · valoración sanitaria':'Completar comprobación de seguridad',details:{},complete:0};
- const details=Object.fromEntries(['F','E','R'].map(d=>[d,{observed:[],provoked:[],relieved:[],notRelieved:[],unclear:[],mixed:[]}]));
- let complete=0,combined={FR:[],ER:[]},combinedAgainst={FR:[],ER:[]},done=0,omitted=[];
+ const details=Object.fromEntries(['F','E','R'].map(d=>[d,{observed:[],direct:[],indirect:[],unverified:[],provoked:[],provokedDirect:[],provocationTypes:[],relieved:[],qualifiedRelief:[],qualifiedReliefUsable:[],notRelieved:[],adverse:[],unclear:[],mixed:[],association:[],history:[],historyAgainst:[]}]));
+ let complete=0,done=0,omitted=[],combined={FR:[],ER:[]},combinedAgainst={FR:[],ER:[]},combinedQualified={FR:[],ER:[]};
+ const result=(key)=>{const t=trials.find(x=>x.key===key),r=c.results?.[key];return t&&validTrial(t,r)&&r.status==='done'?r:null};
  for(const t of trials){
-   const r=c.results?.[t.key]; if(!validTrial(t,r))continue;
+   const r=c.results?.[t.key];if(!validTrial(t,r))continue;
    complete++;if(r.status!=='done'){omitted.push({key:t.key,name:t.name,reason:r.notes});continue;}done++;
    const key=t.name+(t.side?' · '+t.side:'');
-   const obs=r.obs.filter(d=>details[d]); const mods=getRetests(r);
+   const obs=r.obs.filter(d=>details[d]),mods=getRetests(r);
+   const basis=r.obsBasis||'unknown';
    for(const d of obs){
-    const e=details[d];e.observed.push({id:t.id,key});
-    if(r.symptom==='worse'){
-      if(obs.length===1)e.provoked.push(key);else e.mixed.push(key);
-      if(mods.some(m=>m.dirs.length===1&&m.dirs[0]===d&&m.outcome==='better'))e.relieved.push(key);
-      if(mods.some(m=>m.dirs.length===1&&m.dirs[0]===d&&['same','worse'].includes(m.outcome)))e.notRelieved.push(key);
-      if(!mods.some(m=>m.dirs.includes(d)&&m.outcome!=='unclear'))e.unclear.push(key);
-    }
+     const x=details[d],entry={id:t.id,key};x.observed.push(entry);
+     if(basis==='direct')x.direct.push(entry);
+     else if(basis==='proxy')x.indirect.push(entry);
+     else x.unverified.push(entry);
+     if(!symptomHasRetest(r))continue;
+     // Los indicios pélvicos indirectos no constituyen una provocación lumbar atribuible.
+     if(basis!=='proxy'&&r.symptom==='worse'){
+       if(obs.length===1){x.provoked.push(key);x.provocationTypes.push(t.id);if(basis==='direct')x.provokedDirect.push(key);}
+       else x.mixed.push(key);
+     }
+     const single=mods.filter(m=>m.dirs.length===1&&m.dirs[0]===d);
+     for(const m of single){
+       if(m.outcome==='better'){
+         if(m.quality==='comparable'&&basis==='direct')x.relieved.push(key);
+         else {x.qualifiedRelief.push(key+' · '+retestQualities[m.quality||'unknown']);if(basis!=='proxy')x.qualifiedReliefUsable.push(key);}
+       }
+       if(m.quality==='comparable'&&basis==='direct'&&['same','worse'].includes(m.outcome))x.notRelieved.push(key);
+       if(m.outcome==='worse')x.adverse.push(key+' · '+retestQualities[m.quality||'unknown']);
+     }
+     if(!single.some(m=>m.quality==='comparable'&&m.outcome!=='unclear'&&basis==='direct'))x.unclear.push(key);
    }
-   if(r.symptom==='worse')for(const m of mods.filter(x=>x.dirs.length===2)){
-    let label=['F','E','R'].filter(d=>m.dirs.includes(d)).join('');
-    if(combined[label]&&m.outcome==='better')combined[label].push(key);
-    if(combinedAgainst[label]&&['same','worse'].includes(m.outcome))combinedAgainst[label].push(key);
+   if(symptomHasRetest(r))for(const m of mods.filter(x=>x.dirs.length===2)){
+     const label=['F','E','R'].filter(d=>m.dirs.includes(d)).join('');
+     if(!combined[label])continue;
+     if(m.outcome==='better'){
+       if(m.quality==='comparable'&&basis==='direct')combined[label].push(key);
+       else combinedQualified[label].push(key+' · '+retestQualities[m.quality||'unknown']);
+     }
+     if((m.quality==='comparable'&&m.outcome==='same')||m.outcome==='worse')combinedAgainst[label].push(key);
    }
  }
- // Salvaguarda de diseño, NO umbral validado: concordancia de dos tipos de prueba,
- // provocación familiar y respuesta favorable a corrección de una dirección.
- let supported=[],tentative=[];
+ // Contraste sintomático de dos tareas opuestas. El gesto no demuestra por sí solo
+ // exceso lumbar. Solo se usa cuando existe una observación direccional directa.
+ for(const [d,prov,relief] of [['F','forward','return'],['E','return','forward']]){
+   const p=result(prov),r=result(relief);
+   if(p?.symptom==='worse'&&r?.symptom==='better'&&p.obs.some(x=>[d,'N','U'].includes(x)))
+     details[d].association.push('Síntomas aumentan con '+(d==='F'?'inclinación anterior':'retorno')+' y disminuyen en el gesto opuesto; asociación, no prueba causal.');
+ }
+ const supported=[],suggested=[],tentative=[];
  for(const d of Object.keys(details)){
-  const e=details[d],distinct=new Set(e.observed.map(x=>x.id)).size;
-  e.distinct=distinct;
-  e.supported=distinct>=2&&e.relieved.length>0;
-  if(e.supported)supported.push(d);
-  else if(e.observed.length||e.mixed.length)tentative.push(d);
+   const x=details[d];
+   x.distinct=new Set(x.observed.map(o=>o.id)).size;
+   x.directDistinct=new Set(x.direct.map(o=>o.id)).size;
+   x.usableDistinct=new Set([...x.direct,...x.unverified].map(o=>o.id)).size;
+   const h=c.history?.[d];
+   if(h==='worse')x.history.push('La persona refiere agravación con '+directions[d].toLowerCase()+' lumbar reconocible.');
+   if(h==='better')x.historyAgainst.push('La persona refiere alivio en '+directions[d].toLowerCase()+' lumbar; revisar el contexto.');
+   x.supported=x.directDistinct>=2&&x.relieved.length>0;
+   // Dos tareas con hallazgo y al menos una provocación aislada, o contraste
+   // sintomático complementario + observación directa. Sin retest, solo orientativo.
+   const observedProvocation=x.usableDistinct>=2&&(x.provoked.length>0||x.relieved.length>0||x.qualifiedReliefUsable.length>0);
+   const directionalContrast=x.directDistinct>=1&&x.association.length>0;
+   const reportedContrast=x.directDistinct>=1&&x.provokedDirect.length>0&&x.history.length>0;
+   x.suggested=x.supported||observedProvocation||directionalContrast||reportedContrast;
+   if(x.supported)supported.push(d);
+   if(x.suggested)suggested.push(d);
+   else if(x.observed.length||x.mixed.length||x.association.length||x.history.length)tentative.push(d);
  }
- let candidates=[];
- for(const k of ['FR','ER']){
-  if(k.split('').every(d=>supported.includes(d))|| (combined[k].length>0&&k.split('').every(d=>details[d].distinct>=2))) candidates.push(k);
+ // Un retest conjunto comparable aporta apoyo al patrón combinado, no a cada dirección.
+ const joint=[];
+ for(const k of ['FR','ER'])if(combined[k].length&&k.split('').every(d=>details[d].directDistinct>=2))joint.push(k);
+ const eligible=new Set([...suggested,...joint.flatMap(k=>k.split(''))]);
+ let kind='insufficient',pattern=null,label='Sin evidencia suficiente para clasificar',reasons=[];
+ const conflict=eligible.has('F')&&eligible.has('E');
+ if(conflict){kind='ambiguous';label='Flexión y extensión con evidencia competidora';reasons.push('No se selecciona una dirección dominante cuando ambas están sustentadas.');}
+ else if(eligible.size){
+   pattern=['F','E','R'].filter(d=>eligible.has(d)).join('');
+   if(!Object.hasOwn(patterns,pattern)){pattern=null;kind='ambiguous';label='Hallazgos mixtos: revisar hipótesis';}
+   else {
+     const ds=pattern.split('');
+     const corroborated=ds.every(d=>details[d].supported)||joint.includes(pattern);
+     const discordant=ds.some(d=>details[d].notRelieved.length||details[d].adverse.length||details[d].historyAgainst.length)||!!combinedAgainst[pattern]?.length;
+     const competitor=tentative.some(d=>!ds.includes(d)&&(details[d].provoked.length||details[d].mixed.length));
+     if(!corroborated)reasons.push('Falta confirmación comparable e independiente de al menos un componente.');
+     if(discordant)reasons.push('Hay una respuesta discordante o adversa: revisar el contexto y la tolerancia; no repetir una maniobra no tolerada.');
+     if(competitor)reasons.push('Hay otra dirección sintomática pendiente de contraste.');
+     if(competitor){kind='ambiguous';label='Hipótesis en contraste: '+patterns[pattern];}
+     else if(corroborated&&!discordant){kind='candidate';label=patterns[pattern];}
+     else {kind='suggestive';label='Orientativo · '+patterns[pattern]+(discordant?' (discordancia)':'');}
+   }
  }
- const conflict= (supported.includes('F')&&supported.includes('E'))||candidates.length>1;
- let kind='insufficient',label='Sin evidencia suficiente para clasificar',pattern=null;
- if(conflict){kind='ambiguous';label='Hallazgos mixtos: revisar hipótesis';}
- else if(candidates.length===1){pattern=candidates[0];kind='candidate';label=patterns[pattern];}
- else if(supported.length===1){
-  pattern=supported[0];const competing=tentative.some(d=>details[d].provoked.length||details[d].mixed.length);
-  kind=competing?'ambiguous':'candidate';label=competing?'Patrón mixto: completar contraste':patterns[pattern];
- }
- else if(supported.length>1){kind='ambiguous';label='Hallazgos mixtos: revisar hipótesis';}
- if(kind==='candidate'&&pattern.length===2&&tentative.some(d=>!pattern.includes(d)&&(details[d].provoked.length||details[d].mixed.length))){
-   kind='ambiguous';label='Patrón combinado con hallazgos competidores';
- }
- if(kind==='candidate'){
-  const contradicted=pattern.split('').some(d=>details[d].notRelieved.length>0)||(combinedAgainst[pattern]?.length>0);
-  if(contradicted){kind='ambiguous';label='Respuesta a la modificación discordante';}
- }
- if(c.mode==='asymptomatic'){kind='descriptive';label='Registro descriptivo sin síntomas';pattern=null;}
- return {kind,label,pattern,details,combined,combinedAgainst,supported,tentative,complete,done,omitted,total:trials.length};
+ if(c.mode==='asymptomatic'){kind='descriptive';label='Registro descriptivo sin síntomas';pattern=null;reasons=[];}
+ return {kind,label,pattern,details,combined,combinedAgainst,combinedQualified,supported,suggested,tentative,complete,done,omitted,total:trials.length,reasons};
 }
 export function newCase(mode='symptomatic'){
- return {id:crypto.randomUUID(),date:new Date().toISOString().slice(0,10),code:'',mode,context:'',baseline:'',flags:{},authorized:false,results:{},notes:'',version:VERSION};
+ return {id:crypto.randomUUID(),date:new Date().toISOString().slice(0,10),code:'',mode,context:'',baseline:'',history:{},flags:{},authorized:false,results:{},notes:'',version:VERSION};
 }
 
 // Prioriza documentación de hallazgos, no decisiones diagnósticas ni indicaciones clínicas.
@@ -129,7 +186,7 @@ export function suggestNext(c,excludeKey=''){
  if(safety(c)!=='clear'||c.paused)return [];
  const e=evaluate(c),remaining=trials.filter(t=>t.key!==excludeKey&&!validTrial(t,c.results?.[t.key]));
  const independent=(d,t)=>!e.details[d]?.observed.some(x=>x.id===t.id);
- const core=['forward','return','sitting','sidebend','stance'];
+ const core=['standalign','forward','return','sitting','sidebend','stance'];
  return remaining.map((t,i)=>{
    let priority=0, reason='Completar cobertura de posiciones y movimientos pendientes.';
    const r=c.results?.[t.key];
@@ -139,7 +196,7 @@ export function suggestNext(c,excludeKey=''){
    else {
     for(const d of t.dirs){
      const x=e.details[d];let p=0,why='';
-     if(x.notRelieved.length){p=55;why='Contrastar la respuesta discordante en '+directions[d].toLowerCase()+' sin insistir en maniobras no toleradas.';}
+     if(x.notRelieved.length||x.adverse.length){p=55;why='Contrastar la respuesta discordante en '+directions[d].toLowerCase()+' sin insistir en maniobras no toleradas.';}
      else if(x.observed.length&&independent(d,t)&&!x.supported){p=44;why='Buscar un hallazgo independiente para contrastar '+directions[d].toLowerCase()+'.';}
      else if(x.observed.length&&!x.relieved.length){p=37;why='Documentar la respuesta sintomática en otra situación para '+directions[d].toLowerCase()+'.';}
      else if(!x.observed.length){p=24;why='Explorar una dirección todavía poco documentada: '+directions[d].toLowerCase()+'.';}
@@ -157,20 +214,26 @@ export function patternMatrix(c){
  return Object.entries(patterns).map(([k,name])=>{
    const ds=k.split(''),support=[],against=[],missing=[];
    for(const d of ds){
-     const x=e.details[d];
-     if(x.observed.length)support.push(directions[d]+': '+x.distinct+' tipo(s) de prueba con movimiento observado.');
-     if(x.relieved.length)support.push(directions[d]+': mejora con modificación aislada en '+x.relieved.join('; ')+'.');
-     if(x.notRelieved.length)against.push(directions[d]+': retest sin mejora o peor en '+x.notRelieved.join('; ')+'.');
-     if(x.distinct<2)missing.push(directions[d]+': falta concordancia en dos tipos de prueba.');
-     if(!x.relieved.length&&!(k.length===2&&e.combined[k]?.length))missing.push(directions[d]+': falta mejora documentada en una modificación.');
+     const x=e.details[d],n= directions[d];
+     if(x.observed.length)support.push(n+': '+x.directDistinct+' tipos con observación directa de '+x.distinct+' documentados.');
+     if(x.provoked.length)support.push(n+': provocación observada en '+x.provoked.join('; ')+'.');
+     if(x.relieved.length)support.push(n+': mejora tras corrección comparable en '+x.relieved.join('; ')+'.');
+     support.push(...x.association,...x.history);
+     if(x.qualifiedRelief.length)missing.push(n+': alivio que no aísla la dirección: '+x.qualifiedRelief.join('; ')+'.');
+     if(x.indirect.length||x.unverified.length)missing.push(n+': observaciones indirectas o sin verificar: '+[...x.indirect,...x.unverified].map(o=>o.key).join('; ')+'.');
+     if(x.notRelieved.length)against.push(n+': retest comparable sin mejora o peor en '+x.notRelieved.join('; ')+'.');
+     if(x.adverse.length)against.push(n+': empeoramiento durante modificación: '+x.adverse.join('; ')+'.');
+     against.push(...x.historyAgainst);
+     if(x.directDistinct<2)missing.push(n+': faltan observaciones directas en dos tipos de prueba.');
+     if(!x.relieved.length&&!(k.length===2&&e.combined[k]?.length))missing.push(n+': falta mejora en corrección comparable.');
    }
-   if(e.combined[k]?.length)support.push('Mejora conjunta (no identifica componente causal): '+e.combined[k].join('; ')+'.');
+   if(e.combined[k]?.length)support.push('Mejora conjunta comparable (no identifica componente causal): '+e.combined[k].join('; ')+'.');
+   if(e.combinedQualified[k]?.length)missing.push('Mejora conjunta no atribuible: '+e.combinedQualified[k].join('; ')+'.');
    if(e.combinedAgainst[k]?.length)against.push('Modificación conjunta sin mejora o peor: '+e.combinedAgainst[k].join('; ')+'.');
    for(const d of Object.keys(directions).filter(d=>!ds.includes(d))){
-      const x=e.details[d];
-      if(x.supported||x.provoked.length||x.mixed.length)against.push('Dirección competidora: '+directions[d]+'.');
+     const x=e.details[d];if(x.suggested||x.provoked.length||x.mixed.length)against.push('Dirección competidora o componente asociado: '+directions[d]+'.');
    }
-   const status=e.kind==='candidate'&&e.pattern===k?'Hipótesis provisional':against.length?'Discordancia / alternativa':missing.length?'Evidencia insuficiente':'Requiere contraste';
+   const status=e.pattern===k&&e.kind==='candidate'?'Hipótesis provisional':e.pattern===k&&e.kind==='suggestive'?'Patrón orientativo':e.pattern===k&&e.kind==='ambiguous'?'Hipótesis en contraste':against.length?'Discordancia / alternativa':missing.length?'Evidencia insuficiente':'Requiere contraste';
    return {key:k,name,status,support,against,missing};
  });
 }

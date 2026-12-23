@@ -1,63 +1,46 @@
-# MSI Lab · v0.2.1
+# MSI Lab · v0.3.0
+Cuaderno PWA de valoración lumbar basado en el marco de alteraciones del movimiento (MSI) de Shirley Sahrmann. Prototipo de razonamiento funcional, no un algoritmo clínicamente validado, diagnóstico médico ni indicación terapéutica.
 
-Prototipo experimental de registro y razonamiento sobre alteraciones del movimiento. Región lumbar; marco MSI de Shirley Sahrmann. No proporciona diagnóstico médico, pronóstico de lesión ni una indicación de tratamiento.
+## Actualización en GitHub Pages
+1. Abre tu app existente y utiliza **Datos → Exportar JSON**. Conserva la copia en privado, nunca en GitHub.
+2. Descomprime este ZIP. En el repositorio MSI, Add file → Upload files, arrastra el contenido descomprimido (no la carpeta que lo contiene), incluyendo **assets/** y, opcionalmente, **audit/**. Conserva la estructura. Los archivos index.html, app.js, protocol.js, guide.js y sw.js deben quedar en la raíz.
+3. Confirma los cambios en main. Si Pages publica main/root, se desplegará automáticamente.
+4. Abre https://alexjusto96-cloud.github.io/MSI/ y recarga cuando termine el despliegue. Debe aparecer **PROTOTIPO V0.3.0**. Si sigue apareciendo la versión anterior, cierra y vuelve a abrir la PWA y recarga; no borres los datos del sitio.
+5. Se conservan el nombre y esquema de IndexedDB. Los registros v0.1–0.2.1 se leen sin convertir ni borrar sus datos y se reinterpretan con las normas actuales. No se presume que un retest antiguo fuese comparable ni que una observación antigua fuese directa. Si procede, revisa la base observacional y vuelve a registrar la calidad del retest (la interfaz permite sustituir una modificación existente previa confirmación). La versión original de creación se conserva. No hay sincronización entre dispositivos.
 
-## Actualización desde v0.1 (GitHub Pages)
+## Novedades v0.3
+- Anamnesis estructurada: actividades/posturas generales y asociación direccional lumbar explícitamente referida. Estar de pie o sentado no se convierte automáticamente en extensión o flexión lumbar.
+- Tres fichas nuevas, alineación inicial de pie, en prono y en cuadrupedia. En total **22 tipos de maniobra y 34 registros**. Las pruebas están organizadas por postura y las nuevas fichas de alineación aparecen antes de sus movimientos correspondientes.
+- Se mantienen los iconos ⓘ para posición, ejecución, observación y modificaciones y se añaden 15 ilustraciones esquemáticas originales de posturas/región a observar. No representan técnicas manuales ni ángulos exactos.
+- Diferencia observación directa lumbar/lumbopélvica, indicio indirecto y base desconocida. Los indicios pélvicos no se convierten por sí solos en confirmación.
+- Retests con calidad: comparable con corrección verificada, cointervención (apoyo/carga/rango/otra variable), no comparable o desconocida. Se conservan las respuestas adversas y los cambios de síntomas, aunque no permitan atribución direccional. Cuando el síntoma permanece igual, solo se permite retest si se confirma expresamente que sigue presente, no si fue 0→0.
+- Resultado de evidencia por dirección: hallazgos observados, provocación, mejora comparable, mejora no atribuible, discordancias, asociación sintomática y datos faltantes. Se conserva el contraste de cinco patrones y las sugerencias de documentación.
+- No se cambia la puerta de seguridad. Las alertas, dudas y la falta de autorización siguen bloqueando el motor. Se conserva la pausa y revisión de seguridad. En personas sin síntomas, no se asigna síndrome doloroso.
 
-1. Antes de actualizar, abre MSI Lab > Datos > Exportar JSON para conservar una copia local. No subas la copia a GitHub.
-2. Descomprime este ZIP. En GitHub, repositorio MSI, Add file > Upload files; arrastra **todos los archivos y la carpeta assets**, conservando su estructura. Los archivos index.html, app.js, protocol.js, guide.js y sw.js deben quedar en la raíz.
-3. Confirma los cambios en main. Si GitHub Pages ya publica main/root, se actualizará automáticamente.
-4. Abre https://alexjusto96-cloud.github.io/MSI/; recarga hasta que aparezca PROTOTIPO V0.2. Si la PWA queda en la versión anterior, ciérrala y vuelve a abrirla, o actualiza desde Chrome. No borres datos del sitio (perderías el historial local).
-5. La base IndexedDB y su esquema se mantienen. Los retests v0.1 se leen como un registro individual; no se elimina información. Los casos previos se interpretan con las reglas actuales y se conserva la versión original de creación. Los resultados pueden cambiar al actualizar reglas. No hay sincronización entre dispositivos.
+## Reglas experimentales
+No son criterios clínicos publicados ni umbrales de validez establecidos; son una adaptación propia revisable.
+- **Hipótesis provisional:** observación directa de una dirección en al menos dos tipos de prueba y alivio tras una modificación comparable, o criterios de corrección conjunta comparable en patrones combinados. No demuestra causalidad.
+- **Patrón orientativo:** presencia de la dirección observada con provocación en un contexto concordante y varios tipos de prueba, o una observación directa acompañada de contraste sintomático direccional. También puede representar una hipótesis corroborada con alguna discordancia que obliga a reconsiderarla. Una anamnesis direccional explícita solo aporta soporte con un hallazgo directo y una provocación clínica. La anamnesis genérica es descriptiva.
+- **Hipótesis en contraste / hallazgos mixtos:** direcciones competidoras, especialmente flexión y extensión; no se fuerza una etiqueta única.
+- **Insuficiente:** falta evidencia relevante. Un registro omitido, indirecto o sin interpretar no equivale a negativo.
+- Nunca se calcula una probabilidad de lesión. Las sugerencias ordenan documentación pendiente, no prescriben pruebas ni sustituyen el juicio profesional. No se deben repetir maniobras no toleradas.
 
-No incluye los PDF originales ni material editorial. La publicación del código fuente no implica que la app tenga autenticación ni que los datos estén cifrados. Usa exclusivamente casos ficticios durante esta fase.
-
-## Actualización v0.2.1
-- Clarifica las cinco opciones de respuesta sintomática con ejemplos y ayuda contextual. 0 → 0 significa ausencia antes y durante; si había síntoma y desaparece, selecciona disminuye/desaparece.
-- Distingue patrón direccional de movimiento fisiológico, e indica explícitamente la referencia para comparar el retest.
-- Los códigos de respuesta y el motor de reglas no cambian. Revisa manualmente los casos anteriores en que pudieras haber interpretado «Sin síntomas habituales» como desaparición del síntoma. No se modifica de forma automática ningún registro.
-- Para actualizar desde v0.2, sustituye app.js, protocol.js, styles.css, index.html, sw.js, package.json, README.md y ui-smoke.mjs; las imágenes no han cambiado.
-
-## Novedades v0.2
-
-- 19 tipos de maniobra, 31 registros laterales/individuales: seis maniobras adicionales con referencia bibliográfica.
-- Botón ⓘ al lado de cada maniobra y modificación. Hover con ratón, foco de teclado, clic/tap en móvil. Escape o clic fuera cierra el panel abierto. Ayuda con posición, ejecución, observación y referencia a página impresa.
-- Ilustraciones originales esquemáticas en PNG, incluida una para la región de control por cada dirección de retest; no son fotografías, replicaciones de láminas ni dibujos a escala. No representan técnicas manuales ni permiten deducir rangos exactos.
-- Retests múltiples: modificación aislada o conjunta, respuesta sintomática, intensidad opcional y notas de la condición de corrección. Un conjunto de direcciones se registra una sola vez (puede actualizarse explícitamente). Cambiar el hallazgo primario invalida los retests previos, previa confirmación. Registra el síntoma basal, la respuesta primaria y el momento cualitativo del movimiento.
-- Priorización adaptativa explicable de tres pruebas pendientes: iniciadas/incompletas, contraste de discordancias, observaciones independientes y cobertura de direcciones. El orden es una heurística de documentación, no un protocolo clínico validado ni indicación de ejecutar maniobras. El explorador puede elegir otra prueba u omitirla. No se asigna significado negativo a pruebas omitidas.
-- Matriz de los cinco patrones: hallazgos que apoyan, discordancias, otras direcciones y datos pendientes; sin puntuación probabilística.
-- Interrumpir exploración: se bloquean las sugerencias y el algoritmo hasta reevaluar todas las comprobaciones de seguridad.
-- Persistencia local IndexedDB, exportación/importación JSON, impresión y service worker con iconos, guías e ilustraciones precargados.
+## Auditoría reproducible
+Node 22+ (no hay dependencias):
+- `npm test`: 42 tests unitarios y smoke de interfaz mediante DOM e IndexedDB simulados. Pasaron los 42 tests y la simulación.
+- `npm run audit`: seis casos del capítulo lumbar de Sahrmann, codificados en `audit/cases.mjs` y `audit/cases-v021.mjs`, con resultado previo en `audit/results.txt`.
+- El audit trabaja con las cinco comprobaciones de seguridad desconocidas donde el libro no las documenta, sin autorización clínica. Devuelve cinco pendientes y el bloqueo por traumatismo. SOLO para examinar el clasificador, se simula la apertura de la puerta para los cinco casos no bloqueados, y se compara con el libro. Nunca utilizar esa simulación como cribado real.
+- Resultado: los cinco casos comparables coinciden con la dirección descrita por Sahrmann como **patrones orientativos**, ninguno como hipótesis provisional corroborada. El sexto, traumatismo, sigue bloqueado. La prueba de sensibilidad que excluye hallazgos indirectos y alivios no comparables mantiene la concordancia orientativa. Estos casos guiaron el desarrollo; el resultado no mide acierto clínico ni constituye validación independiente. No se usan los diagnósticos de referencia como entrada del motor.
+- Se intentó lanzar Chromium real, pero no estaba disponible el binario en el entorno. Quedan por comprobar el despliegue, hover/tap y service worker en un navegador real. La prueba de simulación no constituye prueba visual, de accesibilidad completa ni de instalación offline real.
 
 ## Arranque local
+En la carpeta que contiene index.html: `python -m http.server 8080` (Windows: también `py -m http.server 8080`). Abre http://localhost:8080, no file://. PWA instalable en HTTPS o localhost; para teléfono utiliza tu GitHub Pages. No requiere compilación. Los archivos de audit y pruebas son para desarrollo, no se cargan en la app web.
 
-En la carpeta con los archivos del ZIP, ejecutar `python -m http.server 8080` (Windows: también `py -m http.server 8080`). Abrir http://localhost:8080. No usar file://. PWA instalable en origen HTTPS o localhost; para teléfono utiliza tu GitHub Pages. No necesita dependencias ni compilación.
-
-## Validación de desarrollo
-
-Node 22+:
-- `node --test tests.mjs`: 23 casos automáticos de reglas, compatibilidad v0.1, seguridad, heurística, retests múltiples y matriz.
-- `node ui-smoke.mjs`: simulación de eventos de interfaz con DOM/IndexedDB simulados; verifica inicio, creación, seguridad, ayuda contextual, retests, resumen, pausa y reanudación. No sustituye una prueba de navegador.
-- No se ha comprobado el funcionamiento visual de hover/tap ni el service worker v0.2 en navegador real, porque el ejecutable Chromium del entorno no estaba disponible. Comprobar tras desplegar.
-
-## Fundamento y límites
-
-Sahrmann, S. (2005). *Diagnóstico y tratamiento de las alteraciones del movimiento*. Paidotribo. Traducción de la edición original de 2002. Capítulo 3, pp. 79–127; capítulo 6, pp. 282–345. El PDF aportado tiene un desfase de 11 páginas respecto de la paginación impresa. Las fichas se redactaron como ayudas abreviadas de orientación, sin transcribir las tablas ni reproducir las ilustraciones. Los textos que dicen «Adaptación del marco MSI» son sugerencias de contraste generales propias, no confirmaciones concretas transcritas de Sahrmann. Consultar el procedimiento completo y formación adecuada.
-
-Referencias: 
+## Referencias y límites
+- Sahrmann, S. (2005). *Diagnóstico y tratamiento de las alteraciones del movimiento*. Paidotribo. Traducción de la edición original de 2002. Cap. 3, pp. 79–127; cap. 6, pp. 282–345. PDF aportado: desfase +11 respecto de paginación impresa. No se reproduce el libro ni sus láminas, las ayudas son adaptaciones abreviadas.
 - Sahrmann, Azevedo & Van Dillen (2017), Braz J Phys Ther, 21(6), 391–399. https://doi.org/10.1016/j.bjpt.2017.08.001.
-- *Reliability of novice raters in using the movement system impairment approach to classify people with low back pain*, https://pmc.ncbi.nlm.nih.gov/articles/PMC3618854/.
+- Van Dillen et al. (2003). Movement system impairment-based categories for low back pain: stage 1 validation. https://doi.org/10.2519/jospt.2003.33.3.126.
+- Van Dillen, Maluf & Sahrmann (2009). Further examination of modifying patient-preferred movement and alignment strategies in patients with low back pain during symptomatic tests. https://doi.org/10.1016/j.math.2007.09.012.
 - NICE NG59, https://www.nice.org.uk/guidance/ng59/chapter/recommendations. El bloque de seguridad no es un triaje completo y no descarta patologías.
 
-### Criterios experimentales
-
-Se mantiene la salvaguarda de diseño de dos tipos distintos de maniobra con observación direccional y un retest favorable al limitar una dirección. Para patrones combinados se consideran retests aislados de ambas direcciones o retest conjunto favorable y dos tipos de maniobra por dirección. Respuestas sin mejora o empeoramiento, competidores y patrones flexión/extensión concordantes provocan cautela o ambigüedad. No se asigna síndrome doloroso en personas sin síntomas habituales. Los umbrales de concordancia y la prioridad de las sugerencias son reglas propias de este prototipo, **no umbrales clínicos validados**. Un hallazgo observado o retest favorable no prueba causalidad. Los hallazgos orientan una hipótesis funcional, no un diagnóstico estructural.
-
-### Próximos módulos
-
-- Revisar la fidelidad y seguridad de cada ficha, con especial atención a los contrastes según región y al registro separado de rotaciones interna/externa.
-- Módulo auxiliar de fuerza, movilidad y actividad funcional; usar Cook, Neumann, Flexitest, Lesmes y otros PDF por separado.
-- Incorporar cadera/cintura escapular con reglas versionadas independientes.
-- Antes de datos reales: privacidad, control de acceso, cifrado, consentimiento/criterios de tratamiento y validación clínica independiente.
-
-No almacenar información personal identificable ni subir copias JSON a GitHub. Este prototipo no integra la información de los otros siete libros en las reglas y no reproduce exhaustivamente la exploración original.
+Antes de utilizar información clínica real: validación independiente, revisión clínica, privacidad, control de acceso, cifrado, consentimiento y cumplimiento aplicable. La publicación del código en GitHub no implica autenticación ni cifrado de los datos. Mantener el desarrollo con casos ficticios o casos del libro anonimizados; no introducir identificadores ni subir copias JSON. El siguiente paso es probar narrativas nuevas y evaluar concordancia entre profesionales, no ajustar reglas para forzar coincidencias.
