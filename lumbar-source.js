@@ -16,7 +16,7 @@ export const lumbarSource={
  trunkrot:row('126–127; 292–293','R','movement','Distinguir giro torácico, lumbar y pélvico; el rango global no es un signo lumbar.'),
  stance:row('84–85; 288–289; cap. 4','','adapted','La figura 3-35 incluye flexión de cadera/rodilla contralateral; el apoyo monopodal simple de la app es una adaptación, no el mismo examen.'),
  sitting:row('111–112; 118–127; 328–329','FER','position','Comparar alineaciones y síntomas reales; la redacción de la tabla de flexión no es suficiente para inferir la respuesta.'),
- knee:row('118–119; 122–125; 328–331','FR','movement','Flexión o giro lumbopélvico al extender la rodilla. La dorsiflexión adicional no queda separada.'),
+ knee:row('118–119; 122–125; 328–331','FR','movement','Flexión o giro lumbopélvico al extender la rodilla. La dorsiflexión adicional queda como una variante descriptiva.'),
  supinelegs:row('118–121; 124–127; 296–297; 339–340','FE','position','Comparar configuración de piernas y alineación real; no asumir que dolor con piernas estiradas demuestra extensión.'),
  supine:row('95; 118–119; 122–127; 308–311','FER','movement','Flexión unilateral de cadera; observar flexión lumbar, giro pélvico o extensión acompañante verificada (p. 95).'),
  fallout:row('122–127; 306–309','R','movement','Giro lumbopélvico temprano en apertura de cadera; registrar lado y corrección.'),
@@ -28,14 +28,28 @@ export const lumbarSource={
  sideadd:row('122–127; 314–315','R','movement','Aducción en decúbito lateral: observar la pelvis; el signo lumbar requiere verificación directa.'),
  pronealign:row('91, 94, 98, 113; 118–127','ER','position','Postura en prono y cambios con apoyo; posible efecto de descarga independiente de la dirección.'),
  proneknee:row('84; 95; 122–123; 126–127; 316–317','ER','movement','Flexión de rodilla con giro o extensión lumbar asociada a inclinación anterior (pp. 84, 95); verificar el movimiento.'),
- pronehip:row('120–123; 126–127; 320–321','ER','movement','Extensión de cadera con rodilla estirada, extensión lumbar o movimiento asimétrico; variante con rodilla flexionada pendiente de separación.'),
- pronerot:row('122–127; 316–319','R','movement','Giro lumbopélvico durante rotación de cadera. Los sentidos se comparan descriptivamente; aún son un único registro por lado.'),
+ pronehip:row('120–123; 126–127; 320–321','ER','movement','Extensión de cadera con rodilla estirada, extensión lumbar o movimiento asimétrico; consta otra variante con rodilla flexionada, de la misma familia.'),
+ pronerot:row('122–127; 316–319','R','movement','Registro anterior; el sentido no está determinado. No se duplica con los registros nuevos por sentido.'),
+ pronerotIR:row('122–127; 316–319','R','movement','Giro lumbopélvico durante rotación medial; documentar el síntoma y la corrección por lado.'),
+ pronerotER:row('122–127; 318–319','R','movement','Giro lumbopélvico durante rotación lateral; misma familia, distinto sentido.'),
+ pronehipflex:row('320–321','ER','movement','Variante con rodilla flexionada; misma familia que extensión de cadera con rodilla extendida. No es un criterio independiente.'),
+ sidealign:row('122–127','R','position','Postura lateral y apoyo bajo cintura; si el apoyo cambia la carga, documentarlo como cointervención.'),
+ standhip:row('84–85','R','movement','Flexión de cadera/rodilla contralateral durante apoyo; la observación lumbar es distinta del apoyo monopodal simple.'),
+ supineshoulder:row('84, 95','E','movement','Flexión de hombro puede acompañarse de extensión lumbar; verificar la dirección y respuesta.'),
+ quadflex:row('95; 326–327','','adapted','Contraste activo de flexión: registrar la respuesta real, sin suponer agravación ni alivio.'),
+ quadext:row('95; 326–327','','adapted','Extensión activa distinta del balanceo anterior; registro descriptivo, no criterio independiente de síndrome.'),
+ kneedf:row('328–331','','descriptive','Dorsiflexión añadida; variante documental, no identifica lesión neural ni patrón MSI.'),
+ sithipflex:row('332–333','','descriptive','Flexión en sedestación; registro descriptivo de movimiento/rango; no reproduce medición muscular con resistencia.'),
+ sithipIR:row('332–333','','descriptive','Rotación medial sentada: documentar movilidad, no deducir torsión ósea.'),
+ sithipER:row('332–333','','descriptive','Rotación lateral sentada: documentar movilidad por separado.'),
  quadalign:row('95; 118–125; 326–327','FER','position','Alineación en flexión, extensión o asimetría inicial; no equivale a la prueba activa de flexión/extensión ni al balanceo.'),
  rockback:row('95; 118–120; 122–127; 326–327','FR','movement','Flexión relativa y giro observado. No se asigna extensión por la respuesta al balanceo: discrepancia p. 95/p. 120.'),
  rockforward:row('95; 120; 126–127; 326–327','','ambiguous','Discrepancia entre texto y resumen sobre el sentido de balanceo que agrava extensión. Registrar el movimiento y el síntoma sin usarlo como criterio específico.'),
  arm:row('122–125; 328–329','R','movement','Rotación lumbar asociada al movimiento de un brazo en cuadrupedia.')
 };
-export function sourceFamily(t){return t.id==='doublehippassive'?'doublehip':t.id}
+export function sourceFamily(t){
+ return ({doublehippassive:'doublehip',pronerotIR:'pronerot',pronerotER:'pronerot',pronehipflex:'pronehip',quadflex:'quadactive',quadext:'quadactive',kneedf:'knee',sithipIR:'sithiprot',sithipER:'sithiprot'})[t.id]||t.id;
+}
 export function collectSourceEvidence(trials,results,validTrial,getRetests){
  const single={F:[],E:[],R:[]},joint={FR:[],ER:[]},signs={F:[],E:[],R:[]},other=[];
  let completed=0,unclassifiedProvocations=0;

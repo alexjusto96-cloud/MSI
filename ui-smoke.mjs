@@ -20,14 +20,14 @@ await click('create');assert.match(html(),/Anamnesis y motivo de consulta/);asse
 await click('step:1');assert.match(html(),/Comprobación previa/);
 for(const id of ['ces','neu','trauma','system','other'])await click('flag:'+id+':no');
 await change({checked:true,hasAttribute:k=>k==='data-authorized'});
-await click('step:2');assert.match(html(),/Protocolo de la prueba/);assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);assert.doesNotMatch(html(),/EXPLORACIÓN ADAPTATIVA/);assert.match(html(),/Índice de pruebas/);await click('trial:1');assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);
+await click('step:2');assert.match(html(),/Protocolo de la prueba/);assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);assert.doesNotMatch(html(),/EXPLORACIÓN ADAPTATIVA/);assert.match(html(),/Índice de pruebas/);assert.match(html(),/Prueba 1 de 59/);assert.ok(html().includes('Rotación medial de cadera'));assert.ok(!html().includes('registro anterior: sentido no separado'));await click('trial:1');assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);
 await click('test:status:done');assert.match(html(),/No aparece el síntoma habitual \(0 → 0\)/);assert.match(html(),/4 → 0: existía antes/);assert.match(html(),/Cómo elegir la respuesta del síntoma/);await click('test:obs:F');await click('test:obs:R');await click('test:obsBasis:direct');await click('test:symptom:worse');assert.match(html(),/Calidad de la comparación/);assert.match(html(),/Añadir detalles del retest/);
 assert.match(html(),/media-edit:lumbar\|forward\|mod\|/);
 await click('draft:dirs:F');await click('draft:outcome:better');await click('draft:quality:comparable');await click('addmod');
 await click('draft:dirs:R');await click('draft:outcome:same');await click('draft:quality:cointervention');await click('addmod');
 assert.match(html(),/Quitar/);assert.match(html(),/El síntoma habitual permanece igual/);
 await input({dataset:{trialField:'primaryPain'},value:'5',hasAttribute:()=>false});
-await click('step:3');assert.match(html(),/Contraste de las cinco hipótesis/);assert.match(html(),/Permanecer de pie: Aparece \/ aumenta/);
+await click('step:3');assert.match(html(),/Contraste de las cinco hipótesis/);assert.match(html(),/Razonamiento diferencial lumbar/);assert.match(html(),/Pruebas pendientes para contrastar/);assert.match(html(),/Excel \/ CSV/);assert.match(html(),/Permanecer de pie: Aparece \/ aumenta/);
 const reportOrder=['report-anamnesis','report-primary','report-retests','report-interpretation'].map(id=>html().indexOf('id="'+id+'"'));
 assert.ok(reportOrder.every((p,i)=>p>=0&&(i===0||p>reportOrder[i-1])));
 for(const label of ['Tests sintomáticos con alteración del movimiento','Tests sintomáticos sin alteración del movimiento aparente','Tests asintomáticos con alteración del movimiento','Tests asintomáticos sin alteración del movimiento aparente','Tests que alivian los síntomas sin corrección','Retest: mejora','Retest: sin cambios','Retest: empeora'])assert.ok(html().includes(label),label);
@@ -129,3 +129,8 @@ await click('media-play:lumbar|sideadd|primary|');
 assert.match(el('#media-body').innerHTML,/Amjv6FzDeLE/);assert.match(el('#media-body').innerHTML,/start=49&amp;end=63/);
 await click('media-close');assert.equal(JSON.stringify(saved),before);
 console.log('Real catalogue: imported intervals, photographed posture, slow playback recommendation and new primary clips. OK');
+
+await click('settings');assert.ok(html().includes('Exportar Excel / CSV'));
+URL.createObjectURL=b=>{blob=b;return 'blob:mock'};URL.revokeObjectURL=()=>{};
+await click('csv:all');assert.match(downloadedName,/^msilab-valoraciones-.*\.csv$/);const csv=await blob.text();assert.ok(csv.includes('Tipo de registro'));assert.ok(csv.includes('LEGACY-TEST'));assert.ok(!csv.includes('data:image/'));URL.createObjectURL=originalCreate;URL.revokeObjectURL=originalRevoke;
+console.log('Smoke: CSV from settings with records, no photo payload. OK');

@@ -5,7 +5,7 @@ import {newCase,flags,trials,tests,evaluate,validTrial,patternMatrix} from './pr
 const fixture=()=>({...newCase(),flags:Object.fromEntries(flags.map(x=>[x.id,'no'])),authorized:true});
 const add=(c,key,obs,symptom='worse',ret=true,basis='direct')=>c.results[key]={status:'done',obs,obsBasis:basis,symptom,retestRecords:ret?[{dirs:obs,outcome:'better',quality:'comparable'}]:[]};
 test('each lumbar maneuver has a book trace and source scope',()=>{
- assert.equal(tests.length,25);assert.equal(trials.length,39);
+ assert.equal(tests.length,37);assert.equal(trials.length,61);
  assert.deepEqual(tests.map(t=>t.id).sort(),Object.keys(lumbarSource).sort());
  for(const t of tests){const x=lumbarSource[t.id];assert.ok(x.pages&&x.note&&x.scope);assert.ok([...x.dirs].every(d=>t.dirs.includes(d)));}
 });

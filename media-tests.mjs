@@ -38,7 +38,8 @@ test('published catalogue imports all 20 lumbar dynamic tests and the supported 
  const fs=await import('node:fs/promises');
  const v=validateCatalog(JSON.parse(await fs.readFile(new URL('./videos.json',import.meta.url))));
  const photos=(await import('./photos.js')).photoGroups;
- const lumbar=modules.lumbar.tests.filter(t=>!photos[clipKey('lumbar',t.id,'primary')]);
+ const newIds=new Set(['pronerotIR','pronerotER','pronehipflex','sidealign','standhip','supineshoulder','quadflex','quadext','kneedf','sithipflex','sithipIR','sithipER']);
+ const lumbar=modules.lumbar.tests.filter(t=>!newIds.has(t.id)&&!photos[clipKey('lumbar',t.id,'primary')]);
  assert.equal(lumbar.length,20);
  for(const t of lumbar)assert.ok(v.clips[clipKey('lumbar',t.id,'primary')],t.id);
  assert.equal(Object.keys(v.clips).length,35);

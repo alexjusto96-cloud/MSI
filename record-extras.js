@@ -2,7 +2,7 @@
 export const contrasts={same:'Similar en ambos lados',right:'Mayor recorrido a la derecha',left:'Mayor recorrido a la izquierda',quality:'Asimetría de calidad / control',unknown:'No comparable'};
 export const comparisonKinds=t=>['pronerot','hpassiverom','srotpass'].includes(t.id)?{IR:'Rotación medial',ER:'Rotación lateral',...(t.id==='hpassiverom'?{flex:'Flexión',ext:'Extensión',abd:'Abducción',add:'Aducción'}:{})}:{general:'Mismo movimiento en ambos lados'};
 export const canCompare=(region,t)=>!!t.side||region!=='lumbar'||['standalign','trunkrot','sidebend','sitting','supinelegs','pronealign','quadalign'].includes(t.id);
-export const canMeasure=t=>!['standalign','sitting','supinelegs','pronealign','quadalign','stance','hstand','hgait','hstance','hsitstand','hsidealign','haccessory','sstand','ssit','saccessory','rockback','rockforward','hrockback','sreach'].includes(t.id);
+export const canMeasure=t=>!['standalign','sitting','supinelegs','pronealign','quadalign','sidealign','quadflex','quadext','stance','hstand','hgait','hstance','hsitstand','hsidealign','haccessory','sstand','ssit','saccessory','rockback','rockforward','hrockback','sreach'].includes(t.id);
 export const validDegrees=v=>v===''||(typeof v==='string'&&/^\d{1,3}(?:\.\d)?$/.test(v)&&Number(v)>=0&&Number(v)<=360);
 export function validComparisons(c,m){
  if(c.comparisons===undefined)return true;
@@ -76,6 +76,8 @@ export const bookCues={
   ssupflexpass:{ref:'278–279',items:['limited|Rango pasivo limitado']}
  }
 };
+bookCues.lumbar.pronerotIR={ref:'316–319',items:['earlyRotation|Giro pélvico temprano','asym|Recorrido o control diferente entre lados']};
+bookCues.lumbar.pronerotER={ref:'318–319',items:['earlyRotation|Giro pélvico temprano','asym|Recorrido o control diferente entre lados']};
 export const bookCueOptions=(region,t)=>bookCues[region]?.[t.id]||null;
 export function validCues(region,t,values){
  if(values===undefined)return true;
