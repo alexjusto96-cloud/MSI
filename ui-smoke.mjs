@@ -20,7 +20,7 @@ await click('create');assert.match(html(),/Anamnesis y motivo de consulta/);asse
 await click('step:1');assert.match(html(),/Comprobación previa/);
 for(const id of ['ces','neu','trauma','system','other'])await click('flag:'+id+':no');
 await change({checked:true,hasAttribute:k=>k==='data-authorized'});
-await click('step:2');assert.match(html(),/Protocolo de la prueba/);assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);assert.doesNotMatch(html(),/EXPLORACIÓN ADAPTATIVA/);assert.match(html(),/Índice de pruebas/);assert.match(html(),/Prueba 1 de 59/);assert.ok(html().includes('Rotación medial de cadera'));assert.ok(!html().includes('registro anterior: sentido no separado'));await click('trial:1');assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);
+await click('step:2');assert.match(html(),/Protocolo de la prueba/);assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);assert.doesNotMatch(html(),/EXPLORACIÓN ADAPTATIVA/);assert.match(html(),/Índice de pruebas/);assert.match(html(),/Valoración guiada/);assert.match(html(),/Siguientes pruebas sugeridas/);assert.doesNotMatch(html(),/Prueba 1 de 59/);assert.match(html(),/Siguiente sugerida/);await click('exam-mode:full');assert.match(html(),/Prueba 1 de 59/);await click('exam-mode:guided');assert.ok(html().includes('Rotación medial de cadera'));assert.ok(!html().includes('registro anterior: sentido no separado'));await click('trial:1');assert.match(html(),/Añadir vídeo/);assert.doesNotMatch(html(),/assets\//);
 await click('test:status:done');assert.match(html(),/No aparece el síntoma habitual \(0 → 0\)/);assert.match(html(),/4 → 0: existía antes/);assert.match(html(),/Cómo elegir la respuesta del síntoma/);await click('test:obs:F');await click('test:obs:R');await click('test:obsBasis:direct');await click('test:symptom:worse');assert.match(html(),/Calidad de la comparación/);assert.match(html(),/Añadir detalles del retest/);
 assert.match(html(),/media-edit:lumbar\|forward\|mod\|/);
 await click('draft:dirs:F');await click('draft:outcome:better');await click('draft:quality:comparable');await click('addmod');
@@ -60,7 +60,7 @@ await new Promise(r=>setTimeout(r,10));assert.ok(saved.some(c=>c.id==='legacy-te
 await click('create:lumbar');await click('step:1');
 for(const id of ['ces','neu','trauma','system','other'])await click('flag:'+id+':no');
 await change({checked:true,hasAttribute:k=>k==='data-authorized'});await click('step:2');
-await click('test:status:skip');assert.match(html(),/Motivo de omisión \(opcional\)/);assert.match(html(),/Registro completo/);
+await click('trial:0');await click('test:status:skip');assert.match(html(),/Motivo de omisión \(opcional\)/);assert.match(html(),/Registro completo/);
 // Bilateral trunk rotation comparison shared between separately displayed trial sides.
 await click('trial:5');await click('test:status:done');await click('test:obs:R');await click('test:symptom:worse');
 assert.match(html(),/Comparar derecha \/ izquierda/);assert.match(html(),/Añadir detalles de la prueba/);assert.match(html(),/Fotos de la prueba/);
@@ -78,10 +78,10 @@ assert.match(html(),/Comparar derecha \/ izquierda · registrado/);
 await click('step:3');assert.match(html(),/Asimetrías y amplitudes registradas/);assert.match(html(),/D − I: 15°/);assert.match(html(),/Todas las pruebas en orden/);assert.match(html(),/Posibles estructuras y razonamiento biomecánico/);assert.match(html(),/Contraste con criterios publicados/);assert.match(html(),/Longitud de flexores de cadera/);
 await new Promise(r=>setTimeout(r,10));
 const simple=saved.find(c=>c.comparisons?.trunkrot);assert.equal(simple.results.standalign.status,'skip');assert.equal(simple.results.standalign.notes,'');assert.equal(simple.results.trunkrotD.retestRecords[0].quality,'unknown');assert.deepEqual(simple.results.trunkrotD.bookCues,['asym']);assert.equal(simple.results.trunkrotD.photos[0],refPhoto);assert.equal(simple.comparisons.trunkrot.general.D,'45');assert.equal(simple.comparisons.trunkrot.general.I,'30');
-console.log('Smoke: sparse entry, blank omission, non-adaptive complete list, bilateral range, optional retest quality and anatomy. OK');
+console.log('Smoke: sparse entry, blank omission, guided with complete catalog available, bilateral range, optional retest quality and anatomy. OK');
 
 // Public clip editor: edits never mutate the local patient record.
-await click('protocol');await click('protocolregion:lumbar');
+await click('protocol');await click('protocolregion:lumbar');assert.match(html(),/Edición original inglesa · 2002/);assert.match(html(),/Apéndice pp. 110–111/);
 const before=JSON.stringify(saved);
 await click('media-edit:lumbar|forward|primary|');
 assert.match(el('#media-body').innerHTML,/Enlace de YouTube/);
@@ -134,3 +134,27 @@ await click('settings');assert.ok(html().includes('Exportar Excel / CSV'));
 URL.createObjectURL=b=>{blob=b;return 'blob:mock'};URL.revokeObjectURL=()=>{};
 await click('csv:all');assert.match(downloadedName,/^msilab-valoraciones-.*\.csv$/);const csv=await blob.text();assert.ok(csv.includes('Tipo de registro'));assert.ok(csv.includes('LEGACY-TEST'));assert.ok(!csv.includes('data:image/'));URL.createObjectURL=originalCreate;URL.revokeObjectURL=originalRevoke;
 console.log('Smoke: CSV from settings with records, no photo payload. OK');
+
+await click('home');assert.match(html(),/Pacientes/);assert.match(html(),/Buscar por código/);
+await input({dataset:{},value:'LEGACY',hasAttribute:k=>k==='data-patient-search'});
+assert.match(el('#patient-results').innerHTML,/LEGACY-TEST/);
+await click('patient-open:LEGACY-TEST');assert.match(html(),/Nueva para este paciente/);
+await click('patient-new:LEGACY-TEST');assert.match(html(),/Paciente seleccionado: LEGACY-TEST/);
+await click('create:lumbar');assert.match(html(),/value="LEGACY-TEST"/);
+await click('step:1');for(const id of ['ces','neu','trauma','system','other'])await click('flag:'+id+':no');
+await change({checked:true,hasAttribute:k=>k==='data-authorized'});await click('step:2');
+assert.match(html(),/Valoración guiada/);assert.doesNotMatch(html(),/Prueba 1 de 59/);
+await click('test:status:done');await click('test:obs:N');await click('test:symptom:none');
+await click('guided-next');assert.match(html(),/1 realizadas/);
+await click('exam-mode:quick');assert.match(html(),/Screening rápido/);await click('step:3');
+assert.match(html(),/Asistente de estudio/);await click('study-preview');assert.match(html(),/Consulta didáctica revisable/);
+assert.match(html(),/No hay IA generativa conectada/);assert.match(html(),/Pendiente de indexación privada/);
+assert.match(html(),/Flexión del tronco/);
+assert.doesNotMatch(html(),/CASO DIDÁCTICO[^<]*LEGACY-TEST/);
+await click('history');await click('patient-open:LEGACY-TEST');assert.match(html(),/2 valoraciones/);
+URL.createObjectURL=b=>{blob=b;return 'blob:mock'};URL.revokeObjectURL=()=>{};
+await click('patient-csv');assert.equal(downloadedName,'msilab-pacientes.csv');assert.match(await blob.text(),/"LEGACY-TEST";"2"/);
+URL.createObjectURL=originalCreate;URL.revokeObjectURL=originalRevoke;
+await new Promise(r=>setTimeout(r,10));assert.equal(saved.filter(c=>c.code==='LEGACY-TEST').length,2);
+assert.ok(saved.some(c=>c.code==='LEGACY-TEST'&&c.examMode==='quick'&&Object.keys(c.results).length===1));
+console.log('Smoke: patient directory, reassessment with same code, guided advance, mode selection, study draft and patient CSV. OK');
