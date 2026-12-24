@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {studyDraft,studyPrompt,studyIntents,normalizeGptUrl,readGptUrl,saveGptUrl} from './study-assistant.js';
+import {studyDraft,studyPrompt,studyIntents,normalizeProjectUrl,readProjectUrl,saveProjectUrl} from './study-assistant.js';
 import {compareVersions,publishedVersion,activateRelease} from './updates.js';
 import {newCase} from './protocol.js';
 import {newHipCase} from './hip.js';
@@ -27,12 +27,12 @@ test('safety blocks assistant for all regions',()=>{
  assert.equal(studyPrompt(newCase()),null);assert.equal(studyPrompt(newHipCase()),null);assert.equal(studyPrompt(newShoulderCase()),null);
  assert.equal(studyPrompt(clear({paused:true})),null);assert.equal(studyPrompt(clear({flags:{...clear().flags,neu:'yes'}})),null);
 });
-test('GPT local link only allows ChatGPT GPT URL, strips query/hash and never embeds clinical data',()=>{
+test('Project local link only allows ChatGPT project home URL, strips query/hash and never embeds clinical data',()=>{
  const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
- const url='https://chatgpt.com/g/g-example-msi';
- assert.equal(saveGptUrl(url+'?unwanted=1#test',storage),url);assert.equal(readGptUrl(storage),url);
- for(const v of ['https://evil.example/g/g-foo','https://chatgpt.com.evil.example/g/g-foo','javascript:alert(1)','https://chatgpt.com/c/abc','https://chatgpt.com/g/g-foo/x'])assert.throws(()=>normalizeGptUrl(v));
- assert.equal(saveGptUrl('',storage),'');assert.equal(readGptUrl(storage),'');
+ const url='https://chatgpt.com/g/g-p-example-msi/project';
+ assert.equal(saveProjectUrl(url+'?unwanted=1#test',storage),url);assert.equal(readProjectUrl(storage),url);
+ for(const v of ['https://evil.example/g/g-p-foo/project','https://chatgpt.com.evil.example/g/g-p-foo/project','javascript:alert(1)','https://chatgpt.com/c/abc','https://chatgpt.com/g/g-foo','https://chatgpt.com/g/g-p-foo/c/private-chat'])assert.throws(()=>normalizeProjectUrl(v));
+ assert.equal(saveProjectUrl('',storage),'');assert.equal(readProjectUrl(storage),'');
 });
 test('release metadata fetched without cache, comparisons numeric, invalid format rejected',async()=>{
  assert.equal(compareVersions('0.13.1','0.13.0'),1);assert.equal(compareVersions('0.9.9','0.13.0'),-1);assert.equal(compareVersions('0.13.0','0.13.0'),0);

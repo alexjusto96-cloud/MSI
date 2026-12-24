@@ -159,17 +159,17 @@ await new Promise(r=>setTimeout(r,10));assert.equal(saved.filter(c=>c.code==='LE
 assert.ok(saved.some(c=>c.code==='LEGACY-TEST'&&c.examMode==='quick'&&Object.keys(c.results).length===1));
 console.log('Smoke: patient directory, reassessment with same code, guided advance, mode selection, study draft and patient CSV. OK');
 
-// Private GPT bridge: local-only configuration, pre-exam safety, intent selector, reviewed copy.
-const gptStorage=new Map();globalThis.localStorage={getItem:k=>gptStorage.get(k),setItem:(k,v)=>gptStorage.set(k,v),removeItem:k=>gptStorage.delete(k)};
+// Private project bridge: local-only configuration, pre-exam safety, intent selector, reviewed copy.
+const projectStorage=new Map();globalThis.localStorage={getItem:k=>projectStorage.get(k),setItem:(k,v)=>projectStorage.set(k,v),removeItem:k=>projectStorage.delete(k)};
 await click('settings');assert.match(html(),/Asistente de IA/);assert.match(html(),/Buscar actualizaciones/);assert.doesNotMatch(html(),/Registro de Google Sheets|Configurar conexión/);
-el('#gpt-url').value='https://chatgpt.com/g/g-fictitious-msi';await click('gpt-save');assert.match(html(),/g-fictitious-msi/);
+el('#project-url').value='https://chatgpt.com/g/g-p-fictitious-msi/project';await click('project-save');assert.match(html(),/g-p-fictitious-msi/);
 await click('new');await click('create:lumbar');assert.doesNotMatch(html(),/Preparar consulta para IA/);await click('study-jump');assert.doesNotMatch(html(),/Consulta didáctica revisable/);
 await click('step:1');for(const id of ['ces','neu','trauma','system','other'])await click('flag:'+id+':no');await change({checked:true,hasAttribute:k=>k==='data-authorized'});await click('step:2');
-await click('study-jump');assert.match(html(),/Consulta didáctica revisable/);assert.match(html(),/Objetivo: Siguiente prueba/);assert.match(html(),/Abrir mi GPT privado/);assert.match(html(),/https:\/\/chatgpt\.com\/g\/g-fictitious-msi/);
+await click('study-jump');assert.match(html(),/Consulta didáctica revisable/);assert.match(html(),/Objetivo: Siguiente prueba/);assert.match(html(),/Abrir mi proyecto MSI Lab/);assert.match(html(),/https:\/\/chatgpt\.com\/g\/g-p-fictitious-msi/);
 await click('study-intent:anatomy');assert.match(html(),/Objetivo: Anatomía y biomecánica/);
 let copied='';Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{copied=t}},configurable:true});
 el('#study-prompt').value='Caso ficticio revisado por el usuario';await click('study-copy');assert.equal(copied,'Caso ficticio revisado por el usuario');
-const beforeUpdate=JSON.stringify(saved);await click('settings');globalThis.fetch=async (u,o)=>{assert.match(u,/version.json/);assert.equal(o.cache,'no-store');return {ok:true,json:async()=>({version:'0.13.0'})}};
+const beforeUpdate=JSON.stringify(saved);await click('settings');globalThis.fetch=async (u,o)=>{assert.match(u,/version.json/);assert.equal(o.cache,'no-store');return {ok:true,json:async()=>({version:'0.13.1'})}};
 await click('update-check');assert.match(el('#toast').textContent,/última versión/);assert.equal(JSON.stringify(saved),beforeUpdate);
-assert.deepEqual([...gptStorage.values()],['https://chatgpt.com/g/g-fictitious-msi']);
-console.log('Smoke: private GPT link saved, safety gate, questions during exploration, reviewed clipboard, no Drive and no record changes during update check. OK');
+assert.deepEqual([...projectStorage.values()],['https://chatgpt.com/g/g-p-fictitious-msi/project']);
+console.log('Smoke: private project link saved, safety gate, questions during exploration, reviewed clipboard, no Drive and no record changes during update check. OK');

@@ -12,15 +12,15 @@ export const studyIntents={
  anatomy:{label:'Anatomía y biomecánica',question:'Explica los mecanismos biomecánicos y las estructuras plausiblemente implicadas: contribuciones musculares, movilidad relativa, coordinación y cargas. Distingue mecanismos plausibles de lesiones demostradas; señala cómo contrastarlos.'},
  source:{label:'Fidelidad a Sahrmann',question:'Contrasta los criterios y pruebas registrados con la edición original de Sahrmann (2002), identifica desacuerdos con el motor, distingue adaptación de criterios publicados y cita solo pasajes recuperados.'}
 };
-const GPT_KEY='msilab-private-gpt-link-v1';
-export function normalizeGptUrl(value){
+const PROJECT_KEY='msilab-private-chatgpt-project-v1';
+export function normalizeProjectUrl(value){
  const v=String(value||'').trim();if(!v)return '';
- let u;try{u=new URL(v)}catch{throw Error('Pega el enlace de tu GPT privado.')}
- if(u.origin!=='https://chatgpt.com'||u.username||u.password||!/^\/g\/g-[A-Za-z0-9-]+\/?$/.test(u.pathname))throw Error('El enlace debe ser https://chatgpt.com/g/g-…');
+ let u;try{u=new URL(v)}catch{throw Error('Pega el enlace de tu proyecto MSI Lab.')}
+ if(u.origin!=='https://chatgpt.com'||u.username||u.password||!/^\/g\/g-p-[A-Za-z0-9_-]+\/project\/?$/.test(u.pathname))throw Error('Copia la dirección de la página principal de tu proyecto en ChatGPT (termina en /project), no la de un chat.');
  return u.origin+u.pathname.replace(/\/$/,'');
 }
-export function readGptUrl(storage=globalThis.localStorage){try{return normalizeGptUrl(storage?.getItem(GPT_KEY))}catch{return ''}}
-export function saveGptUrl(url,storage=globalThis.localStorage){const v=normalizeGptUrl(url);if(!storage)throw Error('No se pudo acceder al almacenamiento local.');if(v)storage.setItem(GPT_KEY,v);else storage.removeItem(GPT_KEY);return v;}
+export function readProjectUrl(storage=globalThis.localStorage){try{return normalizeProjectUrl(storage?.getItem(PROJECT_KEY))}catch{return ''}}
+export function saveProjectUrl(url,storage=globalThis.localStorage){const v=normalizeProjectUrl(url);if(!storage)throw Error('No se pudo acceder al almacenamiento local.');if(v)storage.setItem(PROJECT_KEY,v);else storage.removeItem(PROJECT_KEY);return v;}
 const labels=(map,v)=>Object.hasOwn(map,v)?map[v]:undefined;
 const distribution={same:'Sin cambio de zona',proximal:'Más proximal',distal:'Más distal',different:'Síntoma distinto',unknown:'No determinado'};
 const after={baseline:'Regresa a basal',persistent:'Persiste el cambio',gone:'Desaparece',unknown:'No determinado'};

@@ -1,6 +1,6 @@
 /* Adaptación original; no es una transcripción ni un algoritmo MSI validado. */
 import {collectSourceEvidence,publicationContrast,sourceFamily} from './lumbar-source.js';
-export const VERSION='0.13.0';
+export const VERSION='0.13.1';
 export const directions={F:'Flexión',E:'Extensión',R:'Rotación / componente asimétrico'};
 export const patterns={F:'Flexión lumbar',E:'Extensión lumbar',R:'Rotación lumbar',FR:'Rotación–flexión lumbar',ER:'Rotación–extensión lumbar'};
 export const flags=[
