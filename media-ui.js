@@ -29,12 +29,12 @@ function photoGallery(key,large=false){
  const src=group.source,figures=group.images.map(i=>'<figure><img src="'+esc(i.src)+'" data-photo="'+esc(i.file)+'" loading="lazy" decoding="async" alt="'+esc(i.caption)+'"><figcaption>'+esc(i.caption)+'</figcaption></figure>').join('');
  return '<div class="media-reference photo-reference"><strong>Fotografías de referencia</strong><div class="photo-grid '+(group.images.length===1?'single':'')+(large?' expanded':'')+'">'+figures+'</div><p class="note">'+esc(group.note)+'</p><p class="photo-credit"><a href="'+esc(src.url)+'" target="_blank" rel="noopener noreferrer">'+esc(src.credit)+'</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">'+esc(src.license)+'</a></p>'+(large?'':btn('Ampliar fotografías','media-photo:'+key))+'</div>';
 }
-export function mediaControl(t,mode,dirs,m){
+export function mediaControl(t,mode,dirs,m,editable=true){
  const key=clipKey(m.region,t.id,mode,dirs);if(!key)return '';
  const clip=working()?.clips[key],old=published?.clips[key],isDraft=JSON.stringify(clip)!==JSON.stringify(old);
  return photoGallery(key)+'<div class="media-reference"><strong>Vídeo de referencia</strong>'+
- (clip?'<p>'+esc(timeLabel(clip.start)+' – '+timeLabel(clip.end))+(isDraft?' · Borrador, no publicado':'')+'</p>'+(clip.note?'<p class="note">'+esc(clip.note)+'</p>':'')+'<div class="row wrap">'+btn('▶ Reproducir fragmento','media-play:'+key,'primary')+btn('Editar vídeo','media-edit:'+key)+'</div>':
- '<p>'+(status==='loading'?'Cargando catálogo…':status==='error'&&!published?'Catálogo no disponible.':'Sin vídeo asignado'+(isDraft?' (eliminación pendiente de publicar)':'')+'.')+'</p>'+btn('Añadir vídeo','media-edit:'+key))+'</div>';
+ (clip?'<p>'+esc(timeLabel(clip.start)+' – '+timeLabel(clip.end))+(isDraft?' · Borrador, no publicado':'')+'</p>'+(clip.note?'<p class="note">'+esc(clip.note)+'</p>':'')+'<div class="row wrap">'+btn('▶ Reproducir fragmento','media-play:'+key,'primary')+(editable?btn('Editar vídeo','media-edit:'+key):'')+'</div>':
+ '<p>'+(status==='loading'?'Cargando catálogo…':status==='error'&&!published?'Catálogo no disponible.':'Sin vídeo asignado'+(isDraft?' (eliminación pendiente de publicar)':'')+'.')+'</p>'+(editable?btn('Añadir vídeo','media-edit:'+key):''))+'</div>';
 }
 function showDialog(html){
  const d=$('#media-dialog');$('#media-body').innerHTML=html;if(!d.open)d.showModal();
@@ -50,12 +50,12 @@ function editor(key,error=''){
  '<label for="media-url">Enlace de YouTube</label><input id="media-url" type="url" autocomplete="off" placeholder="https://youtu.be/…" value="'+esc(clip?watchUrl(clip):'')+'">'+
  '<div class="grid"><div><label for="media-start">Inicio (mm:ss)</label><input id="media-start" type="text" inputmode="text" autocomplete="off" placeholder="0:15" value="'+esc(clip?timeLabel(clip.start):'')+'"></div><div><label for="media-end">Fin (mm:ss)</label><input id="media-end" type="text" inputmode="text" autocomplete="off" placeholder="0:30" value="'+esc(clip?timeLabel(clip.end):'')+'"></div></div><p class="note">También puedes usar segundos o hh:mm:ss. Comprueba visualmente que el fragmento corresponde al test.</p><label for="media-note">Nota del fragmento (opcional)</label><textarea id="media-note" maxlength="350" placeholder="Ej. revisar en cámara lenta">'+esc(clip?.note||'')+'</textarea><div id="media-error" role="alert" class="media-error">'+esc(error)+'</div><div class="row wrap">'+btn('Guardar en borrador','media-save','primary')+(clip?btn('Eliminar vídeo','media-delete','danger'):'')+'</div><p class="note media-note">El borrador no se publica automáticamente. Descarga el catálogo desde Protocolo y súbelo a GitHub.</p>');
 }
-function player(key){
+function player(key,editable){
  const spec=keyDetails(key),clip=working()?.clips[key];if(!spec||!clip)return;
  currentKey=key;
  showDialog(head('Vídeo de referencia')+'<p>'+esc(spec.label)+' · '+esc(timeLabel(clip.start)+' – '+timeLabel(clip.end))+'</p>'+
  '<div class="video-frame"><iframe title="Ejemplo de '+esc(spec.t.name)+'" src="'+esc(embedUrl(clip))+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'+
- (clip.note?'<div class="banner">'+esc(clip.note)+'</div>':'')+'<p class="note">Ejemplo visual del gesto, no protocolo clínico completo. Fragmento de YouTube. El inicio puede variar ligeramente; si no se reproduce, abre el vídeo original. El enlace externo no limita el final.</p><div class="row wrap"><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(watchUrl(clip))+'">Abrir en YouTube</a>'+btn('Editar vídeo','media-edit:'+key)+'</div>');
+ (clip.note?'<div class="banner">'+esc(clip.note)+'</div>':'')+'<p class="note">Ejemplo visual del gesto, no protocolo clínico completo. Fragmento de YouTube. El inicio puede variar ligeramente; si no se reproduce, abre el vídeo original. El enlace externo no limita el final.</p><div class="row wrap"><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(watchUrl(clip))+'">Abrir en YouTube</a>'+(editable?btn('Editar vídeo','media-edit:'+key):'')+'</div>');
 }
 function updateClip(key,clip,render,toast){
  if(!published||status!=='ready'||!keyDetails(key))return;
@@ -75,13 +75,13 @@ export function setupMedia(){
  d.addEventListener('close',()=>{$('#media-body').innerHTML='';currentKey=null});
  window.addEventListener('beforeunload',event=>{if(changed()&&!exported){event.preventDefault();event.returnValue=''}});
 }
-export function handleMediaAction(act,key,render,toast){
+export function handleMediaAction(act,key,render,toast,editable=true){
  if(!act.startsWith('media-'))return false;
  if(act==='media-photo'&&photoGroups[key]){const spec=keyDetails(key);showDialog(head('Fotografías de referencia')+'<p>'+esc(spec.label)+'</p>'+photoGallery(key,true))}
  else if(act==='media-extra'){
   const c=extras[Number(key)];if(c)showDialog(head(c.label)+'<p class="note">'+esc(c.reason)+'</p><div class="video-frame"><iframe title="'+esc(c.label)+'" src="'+esc(embedUrl(c))+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="note">Material adicional, no asociado a una prueba diagnóstica.</p><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(watchUrl(c))+'">Abrir en YouTube</a>');
  }else if(act==='media-edit')editor(key);
- else if(act==='media-play')player(key);
+ else if(act==='media-play')player(key,editable);
  else if(act==='media-close')closing();
  else if(act==='media-variant'&&currentKey){
   const spec=keyDetails(currentKey),dirs=Array.from(document.querySelectorAll('[data-media-dir]:checked'),el=>el.value);const next=clipKey(spec.m.region,spec.t.id,'mod',dirs);

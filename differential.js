@@ -1,3 +1,4 @@
+import {evidenceCase,hasAdverseResponse} from './consistency.js';
 /* Documentation priorities, not validated diagnostic ranking. No signs or diagnoses
    are inferred from range asymmetry, pain alone or missing tests. */
 import {safety,evaluate,trialsFor,patterns,directions,validTrial,getRetests,legacySuperseded} from './protocol.js';
@@ -14,6 +15,7 @@ const neededFor=(key,counts)=>{
  return [];
 };
 export function lumbarDifferential(c,e=evaluate(c)){
+ c=evidenceCase(c);
  if(safety(c)!=='clear'||c.mode==='asymptomatic')return null;
  const catalog=trialsFor(c),observed=Object.keys(labels).filter(d=>e.details[d].observed.length||e.details[d].provoked.length||e.details[d].history.length||e.details[d].association.length);
  const verified=Object.keys(labels).filter(d=>e.details[d].directDistinct>0);

@@ -9,8 +9,8 @@ import {studyDraft,studyPrompt,bibliography} from './study-assistant.js';
 const clear=(extra={})=>({...newCase(),flags:Object.fromEntries(flags.map(x=>[x.id,'no'])),authorized:true,...extra});
 const done=(obs=['N'],symptom='none',extra={})=>({status:'done',obs,obsBasis:'direct',symptom,correct:[],notes:'',retestRecords:[],...extra});
 const ret=(dirs,outcome='better')=>({dirs,outcome,quality:'comparable'});
-test('lumbar defaults to guided; regional mode and explicitly full unchanged',()=>{
- assert.equal(examMode(newCase()),'guided');assert.equal(examMode({region:'hip',examMode:'guided'}),'full');assert.equal(guidedPlan(clear({examMode:'full'})).status,'full');
+test('all regions default to guided; explicitly full remains available',()=>{
+ assert.equal(examMode(newCase()),'guided');assert.equal(examMode({region:'hip',examMode:'guided'}),'guided');assert.equal(guidedPlan(clear({examMode:'full'})).status,'full');
 });
 test('all safety gates override guidance and study prompts',()=>{
  for(const c of [newCase(),clear({paused:true}),clear({flags:{...clear().flags,ces:'yes'}}),clear({flags:{...clear().flags,trauma:'yes'}})]){assert.equal(guidedPlan(c).status,'blocked');assert.deepEqual(guidedPlan(c).next,[]);assert.equal(studyDraft(c),null);assert.equal(studyPrompt(c),null);}
@@ -45,9 +45,9 @@ test('rapid and guided points of review are organizational, not diagnostic; omit
  c.results=Object.fromEntries(t.slice(0,7).map(x=>[x.key,done()]));c.results[t[7].key]={status:'skip'};c.examMode='quick';
  const p=guidedPlan(c);assert.equal(p.attempted,7);assert.equal(p.omitted,1);assert.notEqual(p.status,'review');assert.equal(evaluate(c).done,7);
 });
-test('early provisional candidate at multiple positions suggests review but classifier unmodified',()=>{
+test('pure sagittal candidate asks for rotational contrast before early review; classifier unchanged',()=>{
  const c=clear({results:{forward:done(['F'],'worse',{retestRecords:[ret(['F'])]}),rockback:done(['F'],'worse',{retestRecords:[ret(['F'])]}),return:done(),sidebendD:done(),sitting:done()}});
- assert.equal(evaluate(c).kind,'candidate');const p=guidedPlan(c);assert.equal(p.status,'review');assert.match(p.reason,/provisional/);assert.equal(evaluate(c).kind,'candidate');
+ assert.equal(evaluate(c).kind,'candidate');const p=guidedPlan(c);assert.equal(p.status,'contrast');assert.ok(p.next.length>0);c.results.trunkrotD=done();const reviewed=guidedPlan(c);assert.equal(reviewed.status,'review');assert.match(reviewed.reason,/provisional/);assert.equal(evaluate(c).kind,'candidate');
 });
 test('retetst opportunity conditional on documented direct familiar symptom, never required',()=>{
  const c=clear({results:{forward:done(['F'],'worse')}});

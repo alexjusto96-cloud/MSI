@@ -24,7 +24,7 @@ test('contradictory numerical scores stay in review group without modifying the 
  const results={forward:done(['F'],'none',{baselinePain:'4',primaryPain:'0'}),return:done(['E'],'same',{primaryPain:'0'}),sitting:done(['F'],'worse',{baselinePain:'5',primaryPain:'3',retestRecords:[retest(['F'],'better','comparable')]})};
  const original=structuredClone(results);
  const r=summarizeTests(lumbarTrials,results);
- assert.equal(r.primary.uncertain.length,3);assert.ok(r.primary.uncertain.every(e=>e.note));assert.equal(r.retest.better.length,1);assert.ok(r.retest.better[0].note);assert.deepEqual(results,original);
+ assert.equal(r.primary.uncertain.length,3);assert.ok(r.primary.uncertain.every(e=>e.note));assert.equal(r.retest.unclear.length,1);assert.ok(r.retest.unclear[0].note);assert.equal(r.comparableRetests,0);assert.deepEqual(results,original);
 });
 test('retest groups count modifications separately and keep quality explicit',()=>{
  const results={forward:done(['F','R'],'worse',{retestRecords:[retest(['F'],'better','comparable'),retest(['R'],'same','cointervention'),retest(['F','R'],'worse','not_comparable')]}),return:done(['E'],'worse',{retestRecords:[retest(['E'],'unclear','unknown')]})};

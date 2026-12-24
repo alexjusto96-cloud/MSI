@@ -1,9 +1,12 @@
+import {evidenceCase,conflictCount,hasAdverseResponse} from './consistency.js';
 import {validTrial,getRetests,symptomHasRetest,retestQualities} from './protocol.js';
 export function createRegionalEngine({directions,flags,trials,patternSpecs,patterns,proxy,regionLabel,documentary=new Set(),passiveTests=new Set(),initialTests=new Set(),jointAllowed=()=>true}){
 function safety(c){
  if(flags.some(f=>f.urgency==='emergency'&&c.flags?.[f.id]==='yes'))return 'emergency';
  if(flags.some(f=>c.flags?.[f.id]==='yes'))return 'review';
- if(c.paused||!['D','I'].includes(c.side)||!c.authorized||flags.some(f=>c.flags?.[f.id]!=='no'))return 'pending';
+ if(c.paused||!['D','I'].includes(c.side))return 'pending';
+ if(c.screeningOnly===true)return 'clear';
+ if(!c.authorized||flags.some(f=>c.flags?.[f.id]!=='no'))return 'pending';
  return 'clear';
 }
 const entry=()=>({observed:[],direct:[],indirect:[],unverified:[],provoked:[],provokedDirect:[],provocationTypes:[],relieved:[],qualifiedRelief:[],qualifiedReliefUsable:[],notRelieved:[],adverse:[],unclear:[],mixed:[],association:[],history:[],historyAgainst:[],accessoryRelief:[],symptomAssoc:[]});
@@ -12,6 +15,7 @@ const noteName=t=>t.name;
 function evaluate(c){
  const gate=safety(c);
  if(gate!=='clear')return {kind:gate,label:gate==='emergency'?'Detener · evaluación urgente':gate==='review'?'Detener · valoración sanitaria':'Completar lado y comprobación de seguridad',details:{},complete:0};
+ const conflicts=conflictCount(c);c=evidenceCase(c);
  const details=Object.fromEntries(Object.keys(directions).map(d=>[d,entry()]));
  const pair=Object.fromEntries(Object.entries(patternSpecs).filter(([,p])=>p.joint).map(([k])=>[k,{observed:[],retest:[],against:[],qualified:[]}]));
  let complete=0,done=0,omitted=[];
@@ -81,9 +85,11 @@ function evaluate(c){
  if(pattern&&patternSpecs[pattern].accessory)reasons.push('La observación no mide el movimiento accesorio intraarticular. Este patrón es un indicio que requiere evaluación especializada.');
  if(c.mode==='asymptomatic'){kind='descriptive';pattern=null;label='Registro descriptivo · '+regionLabel+' · sin síntomas';reasons.length=0}
  const components=Object.entries(details).map(([key,x])=>({key,label:directions[key],state:x.supported?'corroborated':x.suggested||x.accessoryHint?'orientative':x.distinct?'observed':'unrecorded',types:x.directDistinct,observed:x.distinct,discordant:!!(x.notRelieved.length||x.adverse.length||x.historyAgainst.length),relief:x.relieved.length,provocation:x.provokedDirect.length,proxy:proxy.has(key)}));
+ if(conflicts)reasons.push(conflicts+' registro(s) con contradicciones excluidas del razonamiento.');
  return {kind,pattern,label,details,components,status,eligible:c.mode==='asymptomatic'?[]:eligible,combined:Object.fromEntries(Object.entries(pair).map(([k,p])=>[k,p.retest])),combinedQualified:Object.fromEntries(Object.entries(pair).map(([k,p])=>[k,p.qualified])),combinedAgainst:Object.fromEntries(Object.entries(pair).map(([k,p])=>[k,p.against])),pair,complete,done,total:trials.length,omitted,reasons};
 }
 function patternMatrix(c){
+ c=evidenceCase(c);
  if(safety(c)!=='clear'||c.mode==='asymptomatic')return [];
  const a=evaluate(c);
  return Object.entries(patternSpecs).map(([k,p])=>{
@@ -108,7 +114,7 @@ function patternMatrix(c){
  });
 }
 function suggestNext(c,excludeKey=''){
- if(safety(c)!=='clear')return [];
+ if(safety(c)!=='clear'||hasAdverseResponse(c))return [];
  const a=evaluate(c);
  return trials.filter(t=>t.key!==excludeKey&&!validTrial(t,c.results?.[t.key])).map((t,i)=>{
   let priority=10,reason='Completar documentación de tareas pendientes.';

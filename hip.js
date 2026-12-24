@@ -58,6 +58,6 @@ export const patternSpecs={
  HY:{n:'Hipermovilidad femoral accesoria (hipótesis indirecta)',dirs:['HY'],accessory:true,ref:'177–178; 204–205'}
 };
 export const patterns=Object.fromEntries(Object.entries(patternSpecs).map(([k,p])=>[k,p.n]));
-export const newHipCase=(mode='symptomatic')=>({...newCase(mode),region:'hip',side:'',version:'0.13.1'});
+export const newHipCase=(mode='symptomatic')=>({...newCase(mode),region:'hip',side:'',version:'0.14.0'});
 const engine=createRegionalEngine({directions,flags,trials,patternSpecs,patterns,proxy,regionLabel:'cadera',documentary:new Set(['haccessory']),passiveTests:new Set(['hpassiverom','hflexpassive','hslrpassive']),initialTests:new Set(['hstand','hgait','hstance','hflex']),jointAllowed:(k,t)=>k!=='EXIR'||['hgait','hproneext','hproneextflex','hsitstand'].includes(t.id)});
 export const {safety,evaluate,patternMatrix,suggestNext}=engine;

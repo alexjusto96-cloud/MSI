@@ -1,6 +1,7 @@
+import {evidenceCase,conflictCount} from './consistency.js';
 /* Adaptación original; no es una transcripción ni un algoritmo MSI validado. */
 import {collectSourceEvidence,publicationContrast,sourceFamily} from './lumbar-source.js';
-export const VERSION='0.13.1';
+export const VERSION='0.14.0';
 export const directions={F:'Flexión',E:'Extensión',R:'Rotación / componente asimétrico'};
 export const patterns={F:'Flexión lumbar',E:'Extensión lumbar',R:'Rotación lumbar',FR:'Rotación–flexión lumbar',ER:'Rotación–extensión lumbar'};
 export const flags=[
@@ -84,6 +85,7 @@ export function safety(c){
  if(c.flags?.ces==='yes'||c.flags?.neu==='yes')return 'emergency';
  if(flags.some(f=>c.flags?.[f.id]==='yes'))return 'review';
  if(c.paused)return 'pending';
+ if(c.screeningOnly===true)return 'clear'; // workflow available; not medical clearance
  if(flags.some(f=>c.flags?.[f.id]!=='no')||!c.authorized)return 'pending';
  return 'clear';
 }
@@ -110,6 +112,7 @@ export function validTrial(t,r){
 export function evaluate(c){
  const gate=safety(c);
  if(gate!=='clear')return {kind:gate,label:gate==='emergency'?'Detener · evaluación urgente':gate==='review'?'Detener · valoración sanitaria':'Completar comprobación de seguridad',details:{},complete:0};
+ const conflicts=conflictCount(c);c=evidenceCase(c);
  const catalog=trialsFor(c);
  const details=Object.fromEntries(['F','E','R'].map(d=>[d,{observed:[],direct:[],indirect:[],unverified:[],provoked:[],provokedDirect:[],provocationTypes:[],relieved:[],qualifiedRelief:[],qualifiedReliefUsable:[],notRelieved:[],adverse:[],unclear:[],mixed:[],association:[],history:[],historyAgainst:[]}]));
  let complete=0,done=0,omitted=[],combined={FR:[],ER:[]},combinedAgainst={FR:[],ER:[]},combinedQualified={FR:[],ER:[]};
@@ -221,6 +224,7 @@ export function evaluate(c){
  const components=Object.entries(details).map(([key,x])=>({key,label:directions[key],state:x.supported?'corroborated':x.suggested?'orientative':x.observed.length?'observed':'unrecorded',types:x.directDistinct,observed:x.distinct,discordant:!!(x.notRelieved.length||x.adverse.length||x.historyAgainst.length),relief:x.relieved.length,provocation:x.provoked.length}));
  if(pattern&&components.some(x=>x.state==='observed'&&x.types>=2&&!pattern.includes(x.key)))reasons.push('Hay un componente observado repetidamente que aún no está corroborado. Contrástalo; no lo conviertas automáticamente en un patrón combinado.');
  if(c.mode==='asymptomatic'){kind='descriptive';label='Registro descriptivo sin síntomas';pattern=null;reasons=[];}
+ if(conflicts)reasons.push(conflicts+' registro(s) con contradicciones excluidas del razonamiento.');
  return {kind,label,pattern,components,details,combined,combinedAgainst,combinedQualified,supported,suggested,tentative,complete,done,omitted,total:catalog.length,reasons,sourceComparison:c.mode==='asymptomatic'?null:sourceComparison};
 }
 export function newCase(mode='symptomatic'){
