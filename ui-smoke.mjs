@@ -158,3 +158,33 @@ URL.createObjectURL=originalCreate;URL.revokeObjectURL=originalRevoke;
 await new Promise(r=>setTimeout(r,10));assert.equal(saved.filter(c=>c.code==='LEGACY-TEST').length,2);
 assert.ok(saved.some(c=>c.code==='LEGACY-TEST'&&c.examMode==='quick'&&Object.keys(c.results).length===1));
 console.log('Smoke: patient directory, reassessment with same code, guided advance, mode selection, study draft and patient CSV. OK');
+
+// Simulated OAuth + Picker + Sheets; no actual Google network or customer data.
+await click('home');assert.match(html(),/Registro de Google Sheets/);assert.match(html(),/Sin configurar/);
+const configStorage=new Map();
+globalThis.localStorage={getItem:k=>configStorage.get(k),setItem:(k,v)=>configStorage.set(k,v)};
+el('#drive-url').value='https://docs.google.com/spreadsheets/d/FICTITIOUS_TEST_SHEET_1/edit?gid=42';
+el('#drive-client').value='test-client.apps.googleusercontent.com';
+el('#drive-project').value='1234567890';
+el('#drive-key').value='test_api_key_for_browser_12345';
+await click('drive-config-save');assert.match(html(),/Preparar conexión/);
+let oauthHandler,pickerHandler,googleReads=[];
+globalThis.google={accounts:{oauth2:{initTokenClient(c){oauthHandler=c;return{requestAccessToken(){c.callback({access_token:'TEST_TOKEN',expires_in:3600,scope:c.scope})}}},hasGrantedAllScopes:()=>true}},picker:{
+  DocsView:class{setMimeTypes(){return this}},
+  PickerBuilder:class{setAppId(){return this}setDeveloperKey(){return this}setOAuthToken(){return this}setOrigin(){return this}addView(){return this}setCallback(cb){pickerHandler=cb;return this}build(){return this}setVisible(){}},
+ ViewId:{SPREADSHEETS:'sheet'},Response:{ACTION:'action',DOCUMENTS:'docs'},Document:{ID:'id'},Action:{PICKED:'picked',CANCEL:'cancel'}}};
+globalThis.fetch=async (url,options)=>{
+ googleReads.push([url,options]);assert.equal(options.method,'GET');assert.equal(options.body,undefined);
+ return {ok:true,json:async()=>url.includes('/values/')?{values:[['LEGACY-TEST'],['DRIVE-ONLY-009'],['DUP'],['DUP']]}:{sheets:[{properties:{sheetId:42,index:0,title:'Hoja de prueba'}}]}};
+};
+await click('drive-prepare');assert.match(html(),/Conectar con Google/);await click('drive-connect');assert.match(html(),/Sesión de Google activa/);assert.equal(googleReads.length,0);
+await click('drive-pick');assert.ok(pickerHandler);pickerHandler({action:'picked',docs:[{id:'FICTITIOUS_TEST_SHEET_1'}]});await new Promise(r=>setTimeout(r,5));
+assert.match(html(),/Conectado · 2 clientes/);assert.match(html(),/1 ID\(s\) repetido\(s\)/);assert.equal(googleReads.length,2);
+assert.doesNotMatch([...configStorage.values()].join(),/TEST_TOKEN|LEGACY-TEST|DRIVE-ONLY-009/);
+await click('patient-clear');assert.match(html(),/DRIVE-ONLY-009/);await click('patient-open:DRIVE-ONLY-009');assert.match(html(),/0 valoraciones en este dispositivo/);
+await click('patient-new:DRIVE-ONLY-009');assert.match(html(),/Paciente seleccionado: DRIVE-ONLY-009/);await click('create:hip');assert.match(html(),/readonly title="Código del registro de Google Sheets" value="DRIVE-ONLY-009"/);
+await input({dataset:{case:'code'},value:'UNRELATED',hasAttribute:()=>false});
+await new Promise(r=>setTimeout(r,5));assert.ok(saved.some(c=>c.code==='DRIVE-ONLY-009'&&c.directoryCode));assert.ok(!saved.some(c=>c.code==='UNRELATED'));
+await click('history');await click('patient-open:LEGACY-TEST');assert.match(html(),/2 valoraciones en este dispositivo · Google Sheets/);
+await click('drive-disconnect');assert.match(html(),/Desconectado/);assert.doesNotMatch(html(),/Conectado · 2 clientes/);assert.equal(googleReads.length,2);assert.ok(saved.some(c=>c.code==='DRIVE-ONLY-009'));
+console.log('Smoke: Drive config, OAuth mock, Picker, A2:A, duplicate exclusions, remote-only patient, exact historical match, locked code, disconnected directory and no writes. OK');

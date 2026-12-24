@@ -1,4 +1,4 @@
-# MSI Lab · PWA v0.11.0
+# MSI Lab · PWA v0.12.0
 Cuaderno local de valoración y contraste de hipótesis **funcionales**, inspirado en el marco de las alteraciones del movimiento (MSI) de Shirley Sahrmann. Prototipo experimental personal. No diagnostica lesiones, no sustituye evaluación sanitaria y no se ha validado para decisiones clínicas.
 
 ## Módulos de esta edición
@@ -60,7 +60,7 @@ Los umbrales son heurísticas de esta aplicación, no una escala de Sahrmann val
 - Los módulos extras incluyen cribado específico de cadera (incapacidad de carga, dolor súbito severo, fiebre/calor, sospecha de lesión ósea o cirugía) y hombro (sospecha cardiopulmonar, dolor súbito severo, deformidad, déficit o fiebre, cirugía/trauma). No exhaustivo. Si existen banderas de emergencia, no continuar.
 
 ## Instalación / GitHub Pages
-**Primero exporta una copia JSON desde la versión anterior** (Datos > Exportar JSON). Conserva tu repo y dirección. Descomprime este paquete y sube/reemplaza los archivos dentro de la raíz del repositorio MSI, **no la carpeta contenedora ni un ZIP dentro del repo**. Mantén activado Pages en la misma rama y directorio que ya utilizas. Espera al despliegue. Carga la app en línea; si ves una versión anterior, recarga la página y, si hace falta, cierra las pestañas de la PWA y vuelve a abrirla. La caché del service worker cambia a `msilab-v0.11.0`.
+**Primero exporta una copia JSON desde la versión anterior** (Datos > Exportar JSON). Conserva tu repo y dirección. Descomprime este paquete y sube/reemplaza los archivos dentro de la raíz del repositorio MSI, **no la carpeta contenedora ni un ZIP dentro del repo**. Mantén activado Pages en la misma rama y directorio que ya utilizas. Espera al despliegue. Carga la app en línea; si ves una versión anterior, recarga la página y, si hace falta, cierra las pestañas de la PWA y vuelve a abrirla. La caché del service worker cambia a `msilab-v0.12.0`.
 No borres los datos locales del sitio al actualizar. La base IndexedDB previa `msi-lab-local` y el almacén `state` se conservan; valoraciones sin región se interpretan como lumbar. Las nuevas pruebas lumbares pueden hacer que una valoración antes completa muestre cuatro registros adicionales pendientes. Las valoraciones de v0.4.0 de cadera/hombro no son compatibles con una versión anterior que no conoce esos módulos; conserva la copia anterior. El importador añade IDs nuevos y no sobrescribe existentes. No requiere cuenta y no envía datos al servidor. Puede funcionar sin conexión después de la carga e instalación correctas del service worker; la actualización efectiva necesita conexión.
 
 En local, con Python 3 (no abrir index.html como file://):
@@ -158,3 +158,11 @@ Las 24 hipótesis tienen una explicación anatómica y biomecánica opcional; no
 
 ### Edición inglesa aportada
 Se ha identificado el ejemplar digital de *Diagnosis and Treatment of Movement Impairment Syndromes* (Mosby, 2002), escaneado, 488 páginas del archivo. Los apéndices lumbares de los cinco síndromes están en pp. 110–111, 112–113, 114–115, 116–117 y 118–119 (numeración impresa; comprobados también en las páginas 128–137 del PDF), según el índice pp. xi–xiii. Los capítulos lumbar/cadera/hombro y las secciones de examen se muestran también en el apartado Protocolo. Las referencias concretas de las maniobras permanecen rotuladas como edición española 2005, hasta cotejar página por página. No se publica el PDF.
+
+
+## v0.12 — Directorio privado desde Google Sheets
+
+- En Inicio e Historial, conecta con Google y selecciona el spreadsheet existente. Lee únicamente los IDs de la columna A desde A2 de la pestaña indicada por gid; conserva la lista y los historiales locales, sin crear otra hoja ni alterar la existente.
+- Un ID exacto del registro se utiliza como código pseudónimo y permite abrir su historial local o iniciar una valoración. No se asigna un historial por semejanza. Los duplicados y códigos no válidos se excluyen. La conexión es opcional: el directorio local conserva todas las funciones anteriores.
+- La configuración y el token no se publican en GitHub. No se sincronizan resultados, notas, fotos ni expedientes. El permiso Google drive.file es específico del archivo seleccionado y permite escritura a nivel OAuth; esta implementación realiza solo GET. Lee GOOGLE_DRIVE.md para crear el cliente OAuth, la clave restringida y activar las APIs. La prueba real queda pendiente hasta configurar la cuenta y autorizar la hoja.
+- Regresión: 138 pruebas automatizadas y smoke de interfaz simulado, incluida la lectura del directorio, coincidencia exacta y creación sin escritura remota. Los motores clínicos no se modifican. 

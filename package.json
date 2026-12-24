@@ -1,10 +1,10 @@
 {
   "name": "msi-lab",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests.mjs regional-tests.mjs media-tests.mjs extras-tests.mjs lumbar-source-tests.mjs report-tests.mjs v010-tests.mjs v011-tests.mjs && node ui-smoke.mjs",
+    "test": "node --test tests.mjs regional-tests.mjs media-tests.mjs extras-tests.mjs lumbar-source-tests.mjs report-tests.mjs v010-tests.mjs v011-tests.mjs drive-tests.mjs && node ui-smoke.mjs",
     "start": "python3 -m http.server 8080",
     "audit": "node audit/run.mjs"
   }
