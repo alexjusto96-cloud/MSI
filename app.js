@@ -1,8 +1,8 @@
 import {editionSection,englishLumbarPatterns,englishEdition} from './editions.js';
 import {guidedPlan,examMode,examModes} from './guided.js';
-import {readConfig,saveConfig,prepareGoogle,requestGoogleToken,selectGoogleFile,createDirectoryApi} from './drive-registry.js';
 import {searchPatients,patientIndex,matchingPatient,patientIndexCsv,patientCode,newPatientCode} from './patients.js';
-import {bibliography,studyPrompt} from './study-assistant.js';
+import {bibliography,studyPrompt,studyIntents,readGptUrl,saveGptUrl} from './study-assistant.js';
+import {compareVersions,publishedVersion,activateRelease} from './updates.js';
 import {lumbarDifferential} from './differential.js';
 import {exportClinicalCsv} from './export-csv.js';
 import {summarizeTests,primaryGroups,retestGroups} from './report.js';
@@ -25,50 +25,21 @@ const ic=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 let draftMod={dirs:[],outcome:'',quality:'',note:'',pain:''};
 const resetDraft=()=>{draftMod={dirs:[],outcome:'',quality:'',note:'',pain:''}};
 let records=[],active=null,step=0,trialIndex=0,db=null,loadError=false,toastTimer,writeChain=Promise.resolve();
-let patientQuery='',selectedPatient='',pendingPatient='',studyPreview=false;
-const drive={config:readConfig(),ready:false,busy:false,token:'',expires:0,timer:null,registry:null,error:'',epoch:0};
-const remoteCodes=()=>driveAlive()?(drive.registry?.codes||[]):[];
-const knownPatient=code=>!!code&&(remoteCodes().includes(code)||matchingPatient(records,code).length>0);
-function disconnectDrive(){
- const previous=drive.registry?.codes||[];drive.epoch++;clearTimeout(drive.timer);drive.timer=null;drive.token='';drive.expires=0;drive.registry=null;drive.busy=false;drive.error='';
- patientQuery='';if(!matchingPatient(records,selectedPatient).length)selectedPatient='';
- if(previous.includes(pendingPatient)&&!matchingPatient(records,pendingPatient).length)pendingPatient='';
-}
-function driveFailure(message){drive.busy=false;drive.error=message;render()}
-function driveAlive(){return !!drive.token&&Date.now()<drive.expires}
-async function loadDriveDirectory(){
- if(!driveAlive()){disconnectDrive();drive.error='Conecta de nuevo con Google.';render();return}
- const epoch=drive.epoch;drive.busy=true;drive.registry=null;drive.error='';render();
- try{
-  const result=await createDirectoryApi(drive.token).read(drive.config);
-  if(epoch!==drive.epoch||!driveAlive())return;
-  drive.registry=result;drive.busy=false;render();
- }catch(err){
-  if(epoch!==drive.epoch)return;
-  if(err.status===401){disconnectDrive();drive.error='Sesión caducada. Conecta de nuevo.';render();return}
-  driveFailure(err.message&&err.status?err.message:err.message==='No se encuentra la pestaña indicada en el enlace.'?err.message:'No se pudo leer el registro. Comprueba el enlace, permisos y conexión.');
- }
-}
-function drivePanel(){
- const c=drive.config||{},disabled=drive.busy?' disabled':'',btn=(label,action,cl='')=>'<button class="'+cl+'" data-act="'+action+'"'+disabled+'>'+label+'</button>';
- const configFields='<details class="optional-details drive-config" data-extra="drive-config"><summary>Configurar conexión</summary><p class="note">Una sola vez: crea una aplicación OAuth en Google Cloud y restringe su clave de navegador. Consulta GOOGLE_DRIVE.md en el repositorio. No introduzcas contraseñas ni secretos.</p><label for="drive-url">Enlace al spreadsheet (incluye la pestaña)</label><input id="drive-url" type="url" autocomplete="off" value="'+esc(c.url||'')+'" placeholder="https://docs.google.com/spreadsheets/d/…/edit?gid=…"><label for="drive-client">ID de cliente OAuth web</label><input id="drive-client" autocomplete="off" value="'+esc(c.client||'')+'" placeholder="…apps.googleusercontent.com"><div class="grid"><div><label for="drive-project">Número del proyecto</label><input id="drive-project" inputmode="numeric" autocomplete="off" value="'+esc(c.project||'')+'"></div><div><label for="drive-key">Clave API de navegador</label><input id="drive-key" type="password" autocomplete="off" value="'+esc(c.key||'')+'"></div></div><div class="row wrap">'+btn('Guardar configuración','drive-config-save')+'</div></details>';
- let status=!drive.config?'Sin configurar':!driveAlive()?'Desconectado':driveAlive()&&drive.registry?'Conectado · '+drive.registry.codes.length+' clientes':'Sesión de Google activa';
- let controls=!drive.config?'':driveAlive()?btn('Seleccionar archivo en Drive','drive-pick')+btn(drive.registry?'Actualizar registro':'Cargar registro','drive-load','primary')+btn('Desconectar','drive-disconnect'):btn(drive.ready?'Conectar con Google':'Preparar conexión',drive.ready?'drive-connect':'drive-prepare','primary');
- return '<div class="drive-panel"><div class="row between wrap"><strong>Registro de Google Sheets</strong><span class="pill '+(driveAlive()&&drive.registry?'':'neutral')+'">'+esc(status)+'</span></div><p class="note">Solo lectura de la columna A desde A2; tus valoraciones y fotografías siguen en este dispositivo.</p>'+(drive.busy?'<p role="status" class="note">Conectando con Google…</p>':'')+(drive.error?'<p role="alert" class="banner warn">'+esc(drive.error)+'</p>':'')+(driveAlive()&&drive.registry?'<p class="note">Pestaña: '+esc(drive.registry.tab)+' · '+drive.registry.codes.length+' IDs disponibles'+(drive.registry.duplicates||drive.registry.invalid?' · '+drive.registry.duplicates+' ID(s) repetido(s); '+drive.registry.invalid+' fila(s) no válida(s), excluidos del registro':'')+'.</p>':'')+'<div class="row wrap">'+controls+'</div>'+configFields+'</div>';
-}
+let patientQuery='',selectedPatient='',pendingPatient='',studyPreview=false,studyIntent='interpret',gptUrl=readGptUrl(),updateBusy=false,storageWriteError=false;
+
 const dbp=new Promise((resolve,reject)=>{let r=indexedDB.open('msi-lab-local',1);r.onupgradeneeded=()=>r.result.createObjectStore('state');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
 const read=()=>new Promise((resolve,reject)=>{let req=db.transaction('state').objectStore('state').get('records');req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});
 function save(){
- if(!db){toast('No se puede guardar. Exporta una copia.');return Promise.resolve()}
+ if(!db){storageWriteError=true;toast('No se puede guardar. Exporta una copia.');return Promise.resolve()}
  const snapshot=structuredClone(records);
- writeChain=writeChain.catch(()=>{}).then(()=>new Promise((resolve,reject)=>{let tx=db.transaction('state','readwrite');tx.objectStore('state').put(snapshot,'records');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})).catch(e=>{console.error(e);toast('Error de almacenamiento: exporta una copia inmediatamente.')});
+ writeChain=writeChain.catch(()=>{}).then(()=>new Promise((resolve,reject)=>{let tx=db.transaction('state','readwrite');tx.objectStore('state').put(snapshot,'records');tx.oncomplete=()=>{storageWriteError=false;resolve()};tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})).catch(e=>{storageWriteError=true;console.error(e);toast('Error de almacenamiento: exporta una copia inmediatamente.')});
  return writeChain;
 }
 function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3500)}
 function go(page){location.hash=page;render()}
-function setCase(k,v){if(!active||(k==='code'&&active.directoryCode))return;active[k]=v;save()}
+function setCase(k,v){if(!active)return;active[k]=v;save()}
 function openCase(id){active=records.find(c=>c.id===id);if(!active)return;step=0;trialIndex=0;studyPreview=false;resetDraft();go('case')}
-function create(region='lumbar'){active=(modules[region]||modules.lumbar).create();active.code=pendingPatient||newPatientCode(records,remoteCodes());if(pendingPatient&&remoteCodes().includes(pendingPatient))active.directoryCode=true;selectedPatient=active.code;pendingPatient='';if(region==='lumbar')active.examMode='guided';records.unshift(active);step=0;trialIndex=0;studyPreview=false;resetDraft();save();go('case')}
+function create(region='lumbar'){active=(modules[region]||modules.lumbar).create();active.code=pendingPatient||newPatientCode(records);selectedPatient=active.code;pendingPatient='';if(region==='lumbar')active.examMode='guided';records.unshift(active);step=0;trialIndex=0;studyPreview=false;resetDraft();save();go('case')}
 function sel(label,value,choices){return '<label>'+esc(label)+'</label><select data-field="'+esc(value)+'"><option value="">Selecciona…</option>'+Object.entries(choices).map(([v,n])=>'<option value="'+esc(v)+'">'+esc(n)+'</option>').join('')+'</select>'}
 function button(label,act,cl=''){return '<button class="'+esc(cl)+'" data-act="'+esc(act)+'">'+esc(label)+'</button>'}
 function title(eyebrow,h,sub,action=''){return '<div class="hero"><div><div class="eyebrow">'+esc(eyebrow)+'</div><h1>'+esc(h)+'</h1><p>'+esc(sub)+'</p></div>'+action+'</div>'}
@@ -79,14 +50,14 @@ function moduleCards(){
  return '<div class="module-grid">'+Object.values(modules).map(m=>'<section class="card module-card '+(m.region==='lumbar'?'dark':'')+'"><div class="eyebrow">'+esc(m.refs)+'</div><h2>'+esc(m.name)+'</h2><p>'+esc(m.description)+'</p><div class="row between"><small class="muted">'+m.tests.filter(t=>!t.legacy).length+' maniobras · '+Object.keys(m.patterns).length+' hipótesis</small>'+button('Empezar','create:'+m.region,'primary')+'</div></section>').join('')+'</div>';
 }
 function patientsResults(){
- const groups=searchPatients(records,patientQuery,remoteCodes()),selected=matchingPatient(records,selectedPatient);
- if(knownPatient(selectedPatient)){
-  return '<div class="patient-selected"><div class="row between wrap"><div><h3>'+esc(selectedPatient)+'</h3><span class="note">'+selected.length+' valoraciones en este dispositivo'+(remoteCodes().includes(selectedPatient)?' · Google Sheets':'')+'</span></div>'+button('Cambiar paciente','patient-clear')+button('+ Nueva para este paciente','patient-new:'+encodeURIComponent(selectedPatient),'primary')+'</div>'+listCards([...selected].sort((a,b)=>String(b.date).localeCompare(String(a.date))))+'</div>';
+ const groups=searchPatients(records,patientQuery),selected=matchingPatient(records,selectedPatient);
+ if(selected.length){
+  return '<div class="patient-selected"><div class="row between wrap"><div><h3>'+esc(selectedPatient)+'</h3><span class="note">'+selected.length+' valoraciones</span></div>'+button('Cambiar paciente','patient-clear')+button('+ Nueva para este paciente','patient-new:'+encodeURIComponent(selectedPatient),'primary')+'</div>'+listCards([...selected].sort((a,b)=>String(b.date).localeCompare(String(a.date))))+'</div>';
  }
- return groups.length?'<div class="patient-results">'+groups.slice(0,12).map(g=>'<div class="record row between"><div><strong>'+esc(g.code)+'</strong><div class="note">'+g.records.length+' valoraciones locales'+(g.remote?' · Google Sheets':'')+(g.last?' · última '+esc(g.last):'')+'</div></div>'+button(g.records.length?'Ver historial':'Seleccionar','patient-open:'+encodeURIComponent(g.code))+'</div>').join('')+(groups.length>12?'<p class="note">Mostrando 12 de '+groups.length+'. Escribe un código para filtrar.</p>':'')+'</div>':'<p class="muted">'+(patientQuery?'No se ha encontrado ese código.':'Todavía no existen expedientes con código.')+'</p>';
+ return groups.length?'<div class="patient-results">'+groups.slice(0,12).map(g=>'<div class="record row between"><div><strong>'+esc(g.code)+'</strong><div class="note">'+g.records.length+' valoraciones · última '+esc(g.last||'sin fecha')+'</div></div>'+button('Ver historial','patient-open:'+encodeURIComponent(g.code))+'</div>').join('')+(groups.length>12?'<p class="note">Mostrando 12 de '+groups.length+'. Escribe un código para filtrar.</p>':'')+'</div>':'<p class="muted">'+(patientQuery?'No se ha encontrado ese código.':'Todavía no existen expedientes con código.')+'</p>';
 }
 function patientsPanel(){
- return '<section class="card patient-panel"><div class="row between wrap"><h2>Pacientes</h2>'+button('+ Nuevo paciente local','patient-new','primary')+'</div>'+drivePanel()+'<label for="patient-search">Buscar por código</label><input id="patient-search" data-patient-search type="search" value="'+esc(patientQuery)+'" placeholder="Ej. DEP-018" autocomplete="off"><div id="patient-results">'+patientsResults()+'</div><div class="row wrap noprint">'+button('Excel / registro de pacientes','patient-csv')+'</div><p class="note">El código exacto vincula las valoraciones de este dispositivo con el ID del registro. Comprueba que pertenece al cliente correcto. Las altas locales no modifican Google Sheets; añade los IDs nuevos en tu spreadsheet y actualiza el registro.</p></section>';
+ return '<section class="card patient-panel"><div class="row between wrap"><h2>Pacientes</h2>'+button('+ Nuevo paciente','patient-new','primary')+'</div><label for="patient-search">Buscar por código</label><input id="patient-search" data-patient-search type="search" value="'+esc(patientQuery)+'" placeholder="Ej. DEP-018" autocomplete="off"><div id="patient-results">'+patientsResults()+'</div><div class="row wrap noprint">'+button('Excel / registro de pacientes','patient-csv')+'</div><p class="note">Agrupación local por código pseudónimo exacto; crea la primera valoración para dar de alta un código. No introduzcas nombres, DNI ni otros identificadores. No hay sincronización con Excel.</p></section>';
 }
 function home(){
  let withData=records.filter(c=>Object.values(c.results||{}).some(r=>r.status==='done')).length;
@@ -109,7 +80,7 @@ function historyFields(c){
 }
 function contextPage(){
  const c=active;
- return '<div class="card"><h2>Anamnesis y motivo de consulta</h2><p>El código agrupa el historial. Conserva el mismo código en una nueva sesión de esa persona; no introduzcas nombres ni identificadores personales.</p><div class="grid"><div><label>Código</label><input data-case="code" maxlength="40" '+(c.directoryCode?'readonly title="Código del registro de Google Sheets"':'')+' value="'+esc(c.code)+'" placeholder="Ej. DEP-018"></div><div><label>Fecha</label><input type="date" data-case="date" value="'+esc(c.date)+'"></div></div>'+(mod.region!=='lumbar'?'<label>Lado explorado</label><div class="choices">'+['D','I'].map(k=>'<button class="choice '+(c.side===k?'selected':'')+'" data-act="side:'+k+'">'+(k==='D'?'Derecha':'Izquierda')+'</button>').join('')+'</div><p class="note">Una valoración por lado. Para el contralateral crea otra valoración; no se mezclan sus hallazgos.</p>':'')+'<label>Tipo de registro</label><div class="choices">'+['symptomatic','asymptomatic'].map(m=>'<button class="choice '+(c.mode===m?'selected':'')+'" data-act="mode:'+m+'">'+(m==='symptomatic'?'Con síntomas':'Sin síntomas')+'</button>').join('')+'</div><label>Motivo, actividades y antecedentes relevantes (sin identificar)</label><textarea data-case="context" placeholder="Actividad desencadenante, comportamiento de los síntomas…">'+esc(c.context)+'</textarea><label>Síntomas habituales / localización y comportamiento</label><textarea data-case="baseline" placeholder="Describe el síntoma familiar y su evolución…">'+esc(c.baseline)+'</textarea>'+(c.mode==='symptomatic'?'<details class="optional-details" data-extra="context-history"><summary>Añadir anamnesis detallada</summary>'+historyFields(c)+'</details>':'')+'<div class="footer-actions">'+button('Volver','history')+button('Continuar a seguridad','step:1','primary')+'</div></div>';
+ return '<div class="card"><h2>Anamnesis y motivo de consulta</h2><p>El código agrupa el historial. Conserva el mismo código en una nueva sesión de esa persona; no introduzcas nombres ni identificadores personales.</p><div class="grid"><div><label>Código</label><input data-case="code" maxlength="40" value="'+esc(c.code)+'" placeholder="Ej. DEP-018"></div><div><label>Fecha</label><input type="date" data-case="date" value="'+esc(c.date)+'"></div></div>'+(mod.region!=='lumbar'?'<label>Lado explorado</label><div class="choices">'+['D','I'].map(k=>'<button class="choice '+(c.side===k?'selected':'')+'" data-act="side:'+k+'">'+(k==='D'?'Derecha':'Izquierda')+'</button>').join('')+'</div><p class="note">Una valoración por lado. Para el contralateral crea otra valoración; no se mezclan sus hallazgos.</p>':'')+'<label>Tipo de registro</label><div class="choices">'+['symptomatic','asymptomatic'].map(m=>'<button class="choice '+(c.mode===m?'selected':'')+'" data-act="mode:'+m+'">'+(m==='symptomatic'?'Con síntomas':'Sin síntomas')+'</button>').join('')+'</div><label>Motivo, actividades y antecedentes relevantes (sin identificar)</label><textarea data-case="context" placeholder="Actividad desencadenante, comportamiento de los síntomas…">'+esc(c.context)+'</textarea><label>Síntomas habituales / localización y comportamiento</label><textarea data-case="baseline" placeholder="Describe el síntoma familiar y su evolución…">'+esc(c.baseline)+'</textarea>'+(c.mode==='symptomatic'?'<details class="optional-details" data-extra="context-history"><summary>Añadir anamnesis detallada</summary>'+historyFields(c)+'</details>':'')+'<div class="footer-actions">'+button('Volver','history')+button('Continuar a seguridad','step:1','primary')+'</div></div>';
 }
 function safetyPage(){
  const c=active, gate=safety(c);
@@ -191,7 +162,7 @@ function examPage(){
  const draftChoice=(k,v,chosen)=>'<button class="choice '+(chosen?'selected':'')+'" data-act="draft:'+k+':'+esc(v)+'">'+esc(k==='dirs'?directions[v]:k==='quality'?retestQualities[v]:retests[v])+'</button>';
  const modForm=canRetest?'<div class="retest-area"><div class="row between"><h3>Modificaciones y retests</h3>'+info(t,'mod',draftMod.dirs)+'</div><p class="muted">Registra cada modificación por separado. Una conjunta no demuestra cuál de sus componentes explica la respuesta.</p>'+log+'<label>Dirección(es) modificada(s)</label><div class="choices">'+Object.entries(directions).filter(([d])=>r.obs.includes(d)).map(([d,v])=>'<div class="row mod-choice">'+draftChoice('dirs',d,draftMod.dirs.includes(d))+info(t,'mod',[d])+'</div>').join('')+'</div><label>Respuesta tras la modificación (respecto a la prueba primaria)</label><p class="note">Ejemplo: si la prueba primaria provocó 5/10 y con el retest baja a 1/10 o 0/10, marca «Disminuye o desaparece».</p><div class="choices">'+Object.keys(retests).filter(k=>k!=='skip').map(k=>draftChoice('outcome',k,draftMod.outcome===k)).join('')+'</div>'+detailBox(t,'mod-details','<label>Calidad de la comparación (opcional)</label><p class="note">Si la corrección y las condiciones son comparables, indícalo expresamente. Si no consta, el retest se registra sin corroborar la dirección.</p><div class="choices">'+Object.keys(retestQualities).map(k=>draftChoice('quality',k,draftMod.quality===k)).join('')+'</div><label>Intensidad tras modificar (0–10, opcional)</label><input type="number" min="0" max="10" step="1" inputmode="numeric" data-draft-field="pain" value="'+esc(draftMod.pain)+'" placeholder="—"><label>Notas de modificación (opcional)</label><textarea data-draft-field="note" placeholder="Qué cambió en el retest…">'+esc(draftMod.note)+'</textarea>','Añadir detalles del retest')+'<div class="row wrap">'+button('Guardar modificación','addmod','primary')+button('Limpiar borrador','clearmod')+'</div><div class="note">Si la prueba no es tolerable, detén la exploración. No repitas síntomas intensos.</div></div>':(mods.length?'<div class="banner warn">El registro conserva modificaciones previas; revisa si son coherentes con el contexto actual.</div>'+log:'<div class="note">El retest requiere un síntoma habitual presente y una dirección observable. Si permanece igual, confirma explícitamente que seguía presente. Cuando el cambio basal es desconocido, utiliza la opción de síntoma presente.</div>');
  let fields=r.status==='done'?'<label>'+(mod.region==='lumbar'?'Patrón lumbopélvico observado':'Hallazgo observado en '+esc(mod.name.toLowerCase()))+'</label><p class="note">Marca la dirección precoz, predominante o excesiva que merece contraste; no marques un movimiento normal solo porque está presente.</p><div class="choices">'+Object.entries(directions).filter(([d])=>t.dirs.includes(d)).map(([d,v])=>choice(v,'obs',d)).join('')+choice('Sin alteración aparente','obs','N')+choice('No interpretable','obs','U')+'</div>'+(guided&&r.obs?.some(d=>directions[d])?baseChooser:'')+'<div class="row between"><label>Respuesta del síntoma habitual en la prueba primaria</label>'+symptomInfo()+'</div><div class="symptom-choices">'+Object.entries(symptoms).map(([k,v])=>'<button class="choice symptom-choice '+k+(r.symptom===k?' selected':'')+'" data-act="test:symptom:'+k+'"><span class="symptom-dot" aria-hidden="true"></span><span><strong>'+esc(v)+'</strong></span></button>').join('')+'</div>'+(r.symptom==='same'?'<label class="check"><input type="checkbox" data-symptom-present '+(r.symptomPresent?'checked':'')+'>Confirmo que el síntoma habitual sigue presente tras la prueba (no es 0 → 0).</label>':'')+modForm+detailBox(t,'details',sourceCues(t,r)+(!guided&&r.obs?.some(d=>directions[d])?'<label>Base de la observación</label><p class="note">Distingue un movimiento fisiológico observado de indicios indirectos. Las traslaciones accesorias no se miden por observación superficial; nunca se corroboran como directas.</p><div class="choices">'+Object.entries(observationBases).map(([k,v])=>choice(v,'obsBasis',k)).join('')+'</div>':'')+'<div class="grid">'+painInput('Justo antes de la prueba','baselinePain')+painInput('Durante la prueba primaria','primaryPain')+'</div><label>Momento del movimiento observado (opcional)</label><div class="choices">'+Object.entries({early:'Inicio',mid:'Mitad',late:'Final',unknown:'No interpretable'}).map(([v,n])=>choice(n,'timing',v)).join('')+'</div><label>Distribución del síntoma durante la prueba (opcional)</label><div class="choices">'+Object.entries({same:'Sin cambio de zona',proximal:'Más proximal',distal:'Más distal',different:'Síntoma nuevo / distinto',unknown:'No determinado'}).map(([v,n])=>choice(n,'distribution',v)).join('')+'</div><label>Respuesta al terminar el gesto (opcional)</label><div class="choices">'+Object.entries({baseline:'Regresa a basal',persistent:'Persiste el cambio',gone:'Desaparece',unknown:'No determinado'}).map(([v,n])=>choice(n,'after',v)).join('')+'</div><p class="note">Estos campos describen el comportamiento; todavía no ponderan la clasificación. Si aparece un síntoma preocupante, interrumpe y revisa seguridad.</p>','Añadir detalles de la prueba')+comparisonPanel(t):'';
- return modeSelector(active)+(guided?'<div class="row between wrap guide-progress"><strong>'+esc(examModes[plan.mode])+'</strong><small>'+plan.performed+' realizadas · '+plan.omitted+' omitidas</small></div>':'<div class="row between"><strong>Prueba '+(trialIndex+1)+' de '+trials.length+'</strong><small>'+count+' documentadas</small></div><div class="bar"><span style="width:'+Math.round(count/trials.length*100)+'%"></span></div>'+nav)+'<div class="test-layout"><div><div class="card"><div class="eyebrow">'+esc(t.group)+(t.side?' · '+(t.side==='D'?'Derecha':'Izquierda'):(mod.region!=='lumbar'?' · '+sideLabel(active):''))+'</div><div class="row between"><h2>'+esc(t.name)+'</h2>'+info(t)+'</div><p>'+esc(t.description)+'</p><div class="banner"><strong>Qué observar:</strong> '+esc(t.observe)+'</div><label>Estado de la prueba</label><div class="choices">'+choice('Realizada','status','done')+choice('No realizada / no procede','status','skip')+'</div>'+fields+(r.status?detailBox(t,'notes','<textarea data-trial-notes placeholder="Detalles, lateralidad, rango, respuesta…">'+esc(r.notes)+'</textarea>',r.status==='skip'?'Motivo de omisión (opcional)':'Añadir observaciones'):'')+photoPanel(t,r)+(t.legacy?'<p class="note">Registro anterior: no se asigna a un sentido. Si hay una prueba nueva válida del mismo lado, se conserva sin volver a contar el hallazgo en la clasificación.</p>':'')+'<div class="note">Fuente: Sahrmann, ed. española 2005, pp. '+esc(t.ref)+'. Ed. inglesa 2002: cap. 6, pp. '+esc(editionSection(mod.region).exam)+' (sección general, no página exacta). Instrucción abreviada.</div><div class="footer-actions noprint">'+(guided?(plan.review?button('Revisar resultados','step:3','primary'):plan.next.length?button('Siguiente sugerida','guided-next','primary'):''):(button('Anterior',trialIndex===0?'step:1':'trial:'+(trialIndex-1))+(trialIndex===trials.length-1?button('Ver resultados','step:3','primary'):button('Siguiente en orden','trial:'+(trialIndex+1)))))+'</div><div class="note">'+(validTrial(t,r)?'✓ Registro completo':'Registro pendiente o incompleto; puedes volver después.')+'</div></div>' +'<div class="row wrap noprint">'+button('Ver resultados','step:3','primary')+button('Interrumpir valoración','pause','danger')+'</div></div>'+(guided?guidedSidebar(plan):'<aside class="card test-list"><h3>Índice de pruebas</h3>'+trialIndexList()+'</aside>')+'</div>' +(differential?.next.length?'<details class="card report-technical" data-extra="suggestions"><summary>Pruebas pendientes para contrastar</summary>'+suggestionRows(differential.next)+'</details>':'');
+ return modeSelector(active)+(guided?'<div class="row between wrap guide-progress"><strong>'+esc(examModes[plan.mode])+'</strong><small>'+plan.performed+' realizadas · '+plan.omitted+' omitidas</small></div>':'<div class="row between"><strong>Prueba '+(trialIndex+1)+' de '+trials.length+'</strong><small>'+count+' documentadas</small></div><div class="bar"><span style="width:'+Math.round(count/trials.length*100)+'%"></span></div>'+nav)+'<div class="test-layout"><div><div class="card"><div class="eyebrow">'+esc(t.group)+(t.side?' · '+(t.side==='D'?'Derecha':'Izquierda'):(mod.region!=='lumbar'?' · '+sideLabel(active):''))+'</div><div class="row between"><h2>'+esc(t.name)+'</h2>'+info(t)+'</div><p>'+esc(t.description)+'</p><div class="banner"><strong>Qué observar:</strong> '+esc(t.observe)+'</div><label>Estado de la prueba</label><div class="choices">'+choice('Realizada','status','done')+choice('No realizada / no procede','status','skip')+'</div>'+fields+(r.status?detailBox(t,'notes','<textarea data-trial-notes placeholder="Detalles, lateralidad, rango, respuesta…">'+esc(r.notes)+'</textarea>',r.status==='skip'?'Motivo de omisión (opcional)':'Añadir observaciones'):'')+photoPanel(t,r)+(t.legacy?'<p class="note">Registro anterior: no se asigna a un sentido. Si hay una prueba nueva válida del mismo lado, se conserva sin volver a contar el hallazgo en la clasificación.</p>':'')+'<div class="note">Fuente: Sahrmann, ed. española 2005, pp. '+esc(t.ref)+'. Ed. inglesa 2002: cap. 6, pp. '+esc(editionSection(mod.region).exam)+' (sección general, no página exacta). Instrucción abreviada.</div><div class="footer-actions noprint">'+(guided?(plan.review?button('Revisar resultados','step:3','primary'):plan.next.length?button('Siguiente sugerida','guided-next','primary'):''):(button('Anterior',trialIndex===0?'step:1':'trial:'+(trialIndex-1))+(trialIndex===trials.length-1?button('Ver resultados','step:3','primary'):button('Siguiente en orden','trial:'+(trialIndex+1)))))+'</div><div class="note">'+(validTrial(t,r)?'✓ Registro completo':'Registro pendiente o incompleto; puedes volver después.')+'</div></div>' +'<div class="row wrap noprint">'+button('Ver resultados','step:3','primary')+button('Consultar IA','study-jump')+button('Interrumpir valoración','pause','danger')+'</div></div>'+(guided?guidedSidebar(plan):'<aside class="card test-list"><h3>Índice de pruebas</h3>'+trialIndexList()+'</aside>')+'</div>' +(differential?.next.length?'<details class="card report-technical" data-extra="suggestions"><summary>Pruebas pendientes para contrastar</summary>'+suggestionRows(differential.next)+'</details>':'')+studyPanel(active,true);
 }
 function reportAnamnesis(c){
  const groups={worse:'Actividades o movimientos que agravan',better:'Actividades o movimientos que alivian',same:'Sin cambio referido',unclear:'Respuesta dudosa'};
@@ -280,9 +251,12 @@ function summaryPage(){
  if(gate!=='clear')return safetyBanner(gate)+reportAnamnesis(c)+resultCard+notes;
  return reportAnamnesis(c)+safetyBanner(gate)+reportPrimary(report)+reportRetests(report)+resultCard+(differential?differentialCard(differential):'')+anatomy+comparisonSummary(c)+reasoning+log+studyPanel(c)+notes;
 }
-function studyPanel(c){
- const prompt=studyPreview?studyPrompt(c):null;
- return '<section class="card noprint"><h2>Asistente de estudio</h2><p>Prepara una consulta para contrastar la hipótesis con las fuentes. No hay IA generativa conectada: el borrador se genera en este dispositivo.</p>'+button(studyPreview?'Ocultar consulta':'Preparar consulta para IA','study-preview')+(prompt?'<div class="banner warn">Solo comparte información ficticia o irreversiblemente anonimizada. El borrador omite códigos, fechas, notas, fotos e identificadores, pero una combinación de hallazgos puede seguir siendo identificable. No se envía nada automáticamente.</div><label>Consulta didáctica revisable</label><textarea rows="12" readonly aria-label="Consulta didáctica">'+esc(prompt)+'</textarea>'+button('Descargar borrador local','study-download'):'')+'<details data-extra="'+esc(c.id+'|bibliography')+'"><summary>Fuentes de la futura biblioteca</summary>'+bibliography.map(x=>'<div class="record"><strong>'+esc(x.title)+'</strong><p>'+esc(x.role)+'</p><small>'+esc(x.status)+'</small></div>').join('')+'</details></section>';
+function studyPanel(c,compact=false){
+ const prompt=studyPreview?studyPrompt(c,{intent:studyIntent,currentKey:step===2?trials[trialIndex]?.key:''}):null;
+ const url=gptUrl||'https://chatgpt.com/';
+ const actions='<div class="row wrap noprint">'+button('Copiar consulta','study-copy','primary')+'<a class="button-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(gptUrl?'Abrir mi GPT privado':'Abrir ChatGPT')+'</a>'+button('Descargar TXT','study-download')+'</div>';
+ const preview=prompt?'<div class="study-preview"><div class="choices">'+Object.entries(studyIntents).map(([k,v])=>button(v.label,'study-intent:'+k,'choice '+(studyIntent===k?'selected':''))).join('')+'</div><p class="note">Revisa y, si hace falta, elimina información antes de copiar. Solo comparte casos ficticios o irreversiblemente anonimizados; quitar el código no garantiza anonimato.</p><label for="study-prompt">Consulta didáctica revisable</label><textarea id="study-prompt" rows="10" aria-label="Consulta didáctica">'+esc(prompt)+'</textarea>'+actions+'<p class="note">Pega la consulta en tu GPT. La respuesta se revisa allí y no se guarda ni modifica automáticamente el resultado de MSI Lab.</p></div>':'';
+ return '<section class="card study-card noprint" id="study-panel"><div class="row between wrap"><h2>Asistente de estudio · IA</h2>'+button(studyPreview?'Ocultar consulta':'Preparar consulta para IA','study-preview',studyPreview?'':'primary')+'</div><p>Contrasta el caso con tu GPT privado de ChatGPT. No hay IA generativa conectada directamente ni se envían datos automáticamente.</p>'+preview+(gptUrl?'':'<p class="note">Aún no has configurado el enlace a tu GPT. <a href="#settings">Configurar en Datos</a>.</p>')+(compact?'':'<details data-extra="'+esc(c.id+'|bibliography')+'"><summary>Bibliografía del asistente</summary>'+bibliography.map(x=>'<div class="record"><strong>'+esc(x.title)+'</strong><p>'+esc(x.role)+'</p><small>'+esc(x.status)+'</small></div>').join('')+'</details>')+'</section>';
 }
 function historyPage(){return title('REGISTROS','Historial','Busca un expediente o consulta las valoraciones de este dispositivo.',button('+ Nueva valoración','patient-new','primary'))+patientsPanel()+'<details class="card" data-extra="all-history"><summary>Todas las valoraciones · '+records.length+'</summary>'+listCards(records)+'</details>'+(records.length?'<details class="card" data-extra="manage-history"><summary>Gestión de registros</summary>'+records.map(c=>'<div class="record row between"><span>'+esc(caseLabel(c))+' · '+esc(c.date)+'</span>'+button('Eliminar','delete:'+c.id,'danger')+'</div>').join('')+'</details>':'');}
 
@@ -301,7 +275,7 @@ function protocolPage(){
  '<div class="card"><h2>Maniobras incluidas</h2>'+m.tests.filter(t=>!t.legacy).map(t=>'<details data-protocol-test="'+esc(m.region+'|'+t.id)+'"><summary>'+esc(t.group)+' · '+esc(t.name)+'</summary><div class="row wrap noprint">Protocolo '+info(t,'primary',[],m)+' · Modificación general '+info(t,'mod',[],m)+'</div><div class="row wrap noprint media-direction-list">'+t.dirs.map(d=>'<span class="row">'+esc(m.directions[d])+info(t,'mod',[d],m)+'</span>').join('')+'</div><p>'+esc(t.description)+'</p><p>'+esc(t.observe)+'</p><span class="source">Referencia: '+esc(t.ref)+'</span>'+(m.region==='lumbar'&&lumbarSource[t.id]?'<details class="optional-details"><summary>Fidelidad de la maniobra</summary><p>'+esc(lumbarSource[t.id].note)+'</p><p class="source">Sahrmann, pp. '+esc(lumbarSource[t.id].pages)+'</p></details>':'')+'</details>').join('')+'</div>'+
  editionCard(m)+'<div class="card"><h2>Referencias</h2><p class="source">Sahrmann, S. (2005). <i>Diagnóstico y tratamiento de las alteraciones del movimiento</i>. Paidotribo. Cap. 3, 4 y 5 y cap. 6. Ed. original 2002. Consultar el ejemplar proporcionado, no redistribuido.</p><p class="source"><a href="https://doi.org/10.1016/j.bjpt.2017.08.001" target="_blank" rel="noopener">Sahrmann, Azevedo &amp; Van Dillen (2017), marco MSI.</a></p><p class="source">Seguridad: <a href="https://www.nice.org.uk/guidance/ng59/chapter/recommendations" target="_blank" rel="noopener">NICE NG59</a> · <a href="https://www.nhs.uk/symptoms/hip-pain/" target="_blank" rel="noopener">NHS cadera</a> · <a href="https://www.nhs.uk/symptoms/shoulder-pain/" target="_blank" rel="noopener">NHS hombro</a> · <a href="https://www.nhs.uk/conditions/heart-attack/" target="_blank" rel="noopener">NHS urgencia cardiaca</a>. Cribado abreviado, no exhaustivo.</p><p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2752279/" target="_blank" rel="noopener">Harris-Hayes y Van Dillen (2009), apéndice A</a>. Auditoría externa lumbar: Maluf et al. (2000), tabla 2; Van Dillen et al. (2005), tabla 5; Harris-Hayes et al. (2005), tabla 2; Spoto &amp; Dixon (2015), tabla 1.</p></div>';
 }
-function settingsPage(){return title('DISPOSITIVO','Datos y privacidad','Los registros clínicos se almacenan en IndexedDB local. Google Sheets solo aporta el directorio de códigos.')+'<div class="card"><h2>Copias de seguridad</h2><p>Exporta regularmente y guarda el archivo en un lugar privado. El JSON constituye la copia recuperable e incluye fotos. El CSV sirve para analizar datos estructurados en Excel: excluye fotos y texto libre y no permite restaurar valoraciones. Ambos archivos no están cifrados. No subas valoraciones a GitHub ni a una nube sin la protección adecuada.</p><div class="row wrap">'+button('Exportar JSON (copia completa)','export','primary')+button('Exportar Excel / CSV','csv:all')+button('Exportar registro de pacientes','patient-csv')+button('Importar JSON','import')+button('Solicitar almacenamiento persistente','persist')+'</div><input id="importfile" type="file" accept=".json,application/json" hidden></div><div class="card"><h2>Instalación</h2><p>En Android abre la PWA desde Chrome y utiliza el menú «Instalar aplicación» o «Añadir a pantalla de inicio». Requiere HTTPS o localhost. Tras la primera carga completa puede funcionar sin conexión.</p><p>Para datos reales, utiliza un dispositivo protegido, un código pseudónimo y copias seguras. La conexión a Google solo autoriza la lectura del directorio; no protege el contenido de IndexedDB. Esta versión no tiene autenticación clínica, cifrado de la base ni sincronización de valoraciones; úsala con datos ficticios hasta revisar privacidad.</p></div>'}
+function settingsPage(){return title('DISPOSITIVO','Datos y privacidad','Los registros se almacenan en IndexedDB local. No hay cuentas ni sincronización.')+'<div class="card"><h2>Asistente de IA</h2><p>Utiliza un GPT privado de ChatGPT Plus con tu bibliografía. No se necesitan credenciales ni claves API.</p><label for="gpt-url">Enlace a mi GPT privado</label><input id="gpt-url" type="url" autocomplete="off" placeholder="https://chatgpt.com/g/g-…" value="'+esc(gptUrl)+'"><div class="row wrap">'+button('Guardar enlace','gpt-save','primary')+'<a class="button-link" target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/gpts/editor">Crear GPT en ChatGPT</a></div><p class="note">El enlace se guarda solo en este navegador; no se publican libros ni credenciales. Configura el GPT como «Solo yo» y revisa sus citas.</p></div><div class="card"><div class="row between wrap"><h2>Actualizaciones</h2><span class="pill neutral">v'+VERSION+'</span></div><p>Consulta la versión publicada. Actualiza sin borrar las valoraciones ni la configuración local.</p>'+button(updateBusy?'Comprobando…':'Buscar actualizaciones','update-check','primary')+'</div>'+'<div class="card"><h2>Copias de seguridad</h2><p>Exporta regularmente y guarda el archivo en un lugar privado. El JSON constituye la copia recuperable e incluye fotos. El CSV sirve para analizar datos estructurados en Excel: excluye fotos y texto libre y no permite restaurar valoraciones. Ambos archivos no están cifrados. No subas valoraciones a GitHub ni a una nube sin la protección adecuada.</p><div class="row wrap">'+button('Exportar JSON (copia completa)','export','primary')+button('Exportar Excel / CSV','csv:all')+button('Exportar registro de pacientes','patient-csv')+button('Importar JSON','import')+button('Solicitar almacenamiento persistente','persist')+'</div><input id="importfile" type="file" accept=".json,application/json" hidden></div><div class="card"><h2>Instalación</h2><p>En Android abre la PWA desde Chrome y utiliza el menú «Instalar aplicación» o «Añadir a pantalla de inicio». Requiere HTTPS o localhost. Tras la primera carga completa puede funcionar sin conexión.</p><p>Para datos reales, utiliza un dispositivo protegido, un código pseudónimo y copias seguras. Esta versión no tiene autenticación, cifrado de la base ni sincronización; úsala con datos ficticios hasta revisar privacidad.</p></div>'}
 function render(){
  let page=location.hash.slice(1)||'home';if(!['home','new','case','history','protocol','settings'].includes(page))page='home';selectModule(active);if(page!=='new')pendingPatient='';
  $('#nav').innerHTML=[['home','Inicio'],['new','Nueva'],['history','Historial'],['protocol','Protocolo'],['settings','Datos']].map(([k,n])=>'<a class="navitem '+((page===k||page==='case'&&k==='new')?'active':'')+'" '+(k==='new'?'href="#new"':'href="#'+k+'"')+'>'+ic(k)+'<span>'+n+'</span></a>').join('');
@@ -320,7 +294,6 @@ function validateImport(data){
   if(!c||typeof c.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(c.id)||typeof c.code!=='string'||typeof c.date!=='string'||!['symptomatic','asymptomatic'].includes(c.mode)||!c.flags||typeof c.flags!=='object'||Array.isArray(c.flags)||typeof c.authorized!=='boolean'||(c.region!==undefined&&!Object.hasOwn(modules,c.region))||!c.results||typeof c.results!=='object'||Array.isArray(c.results))return false;
   const m=moduleFor(c);
   if(c.examMode!==undefined&&!Object.hasOwn(examModes,c.examMode))return false;
-  if(c.directoryCode!==undefined&&typeof c.directoryCode!=='boolean')return false;
   if(!validComparisons(c,m)||!validPhotos(c))return false;
   if(m.region!=='lumbar'&& !['','D','I'].includes(c.side))return false;
   if(Object.keys(c.results).length&&m.region!=='lumbar'&&!['D','I'].includes(c.side))return false;
@@ -338,65 +311,52 @@ document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-act]');if(!el)return;e.preventDefault();
  const [act,x,y]=el.dataset.act.split(':');
  if(handleMediaAction(act,x,render,toast))return;
- if(act.startsWith('drive-')){
-  if(drive.busy)return;
-  if(act==='drive-config-save'){
-   try{
-    const c=saveConfig({url:$('#drive-url').value,client:$('#drive-client').value,project:$('#drive-project').value,key:$('#drive-key').value});
-    disconnectDrive();drive.config=c;render();toast('Configuración guardada en este navegador.');
-   }catch(err){toast(err.message||'No se pudo guardar la configuración.')}
-   return;
-  }
-  if(act==='drive-disconnect'){disconnectDrive();render();return}
-  if(!drive.config)return;
-  if(act==='drive-prepare'){
-   drive.busy=true;drive.error='';render();
-   try{await prepareGoogle();drive.ready=true;drive.busy=false;render()}catch(err){driveFailure(err.message)}
-   return;
-  }
-  if(act==='drive-connect'){
-   disconnectDrive();const epoch=drive.epoch;drive.busy=true;render();
-   try{requestGoogleToken(drive.config,(token,expires)=>{
-    if(epoch!==drive.epoch)return;
-    drive.token=token;drive.expires=Date.now()+expires*1000;drive.timer=setTimeout(()=>{disconnectDrive();drive.error='Sesión de Google caducada.';render()},Math.min(expires*1000,2147483647));drive.timer.unref?.();
-    drive.busy=false;render();
-   },msg=>{if(epoch===drive.epoch)driveFailure(msg)})}catch(err){driveFailure(err.message)}return;
-  }
-  if(act==='drive-load'){await loadDriveDirectory();return}
-  if(act==='drive-pick'){
-   if(!driveAlive()){disconnectDrive();render();return}
-   const epoch=drive.epoch;drive.busy=true;drive.error='';render();
-   try{selectGoogleFile(drive.config,drive.token,()=>{if(epoch===drive.epoch)loadDriveDirectory()},()=>{if(epoch===drive.epoch){drive.busy=false;render()}},msg=>{if(epoch===drive.epoch)driveFailure(msg)})}
-   catch(err){driveFailure(err.message||'No se pudo abrir el selector de Drive.')}return;
-  }
-  return;
- }
  if(act==='patient-open'){
   let code;try{code=decodeURIComponent(x||'')}catch{return}
-  if(!knownPatient(code))return;selectedPatient=code;render();return;
+  if(!matchingPatient(records,code).length)return;selectedPatient=code;render();return;
  }
  if(act==='patient-clear'){selectedPatient='';patientQuery='';render();return}
  if(act==='patient-back'){pendingPatient='';go('home');return}
  if(act==='patient-new'){
   let code='';try{code=decodeURIComponent(x||'')}catch{return}
-  if(code&&!knownPatient(code))return;
-  if(code&&remoteCodes().includes(code)&&!confirm('¿Confirmas que el ID seleccionado corresponde a la persona que vas a valorar?'))return;
-  pendingPatient=code||newPatientCode(records,remoteCodes());go('new');return;
+  if(code&&!matchingPatient(records,code).length)return;
+  pendingPatient=code||newPatientCode(records);go('new');return;
  }
  if(act==='patient-csv'){
   if(!patientIndex(records).length){toast('No hay expedientes con código.');return}
   if(!confirm('El fichero contiene códigos y fechas de valoraciones. Es una copia privada sin cifrar. ¿Exportar?'))return;
   downloadText(patientIndexCsv(records),'msilab-pacientes.csv','text/csv;charset=utf-8');return;
  }
- if(act==='study-preview'){
-  if(!active||safety(active)!=='clear'||step!==3)return;
-  studyPreview=!studyPreview;render();return;
+ if(act==='gpt-save'){
+  try{gptUrl=saveGptUrl($('#gpt-url').value);render();toast(gptUrl?'Enlace guardado.':'Enlace eliminado.')}catch(err){toast(err.message||'No se pudo guardar el enlace.')}return;
  }
- if(act==='study-download'){
-  if(!active||!studyPreview||safety(active)!=='clear'||step!==3)return;
-  const prompt=studyPrompt(active);
-  if(!prompt||!confirm('Guarda este borrador solo para estudio local. No compartas datos personales ni clínicos identificables. ¿Continuar?'))return;
-  downloadText(prompt,'consulta-didactica-msilab.txt','text/plain;charset=utf-8');return;
+ if(act==='update-check'){
+  if(updateBusy)return;updateBusy=true;render();
+  try{
+   const latest=await publishedVersion();
+   if(compareVersions(latest,VERSION)<=0){toast('Ya tienes la última versión publicada.');return}
+   if(!confirm('Hay una versión nueva ('+latest+'). Guarda una copia JSON si tienes datos importantes. ¿Actualizar ahora?'))return;
+   await writeChain;if(storageWriteError||loadError){toast('No se pudo confirmar el guardado. Exporta una copia antes de actualizar.');return}
+   if(!await activateRelease(latest)){toast('La versión nueva aún no está lista. Inténtalo en unos instantes.');return}
+   location.reload();
+  }catch{toast('No se pudo comprobar la actualización. Revisa tu conexión.')}
+  finally{updateBusy=false;render()}return;
+ }
+ if(act==='study-jump'||act==='study-preview'){
+  if(!active||safety(active)!=='clear'||![2,3].includes(step))return;
+  if(act==='study-jump'||!studyPreview){studyPreview=true;studyIntent=step===2?'next':'interpret'}else studyPreview=false;
+  render();if(act==='study-jump')$('#study-panel')?.scrollIntoView?.({behavior:'smooth',block:'start'});return;
+ }
+ if(act==='study-intent'){
+  if(!active||!studyPreview||safety(active)!=='clear'||![2,3].includes(step)||!Object.hasOwn(studyIntents,x))return;
+  studyIntent=x;render();return;
+ }
+ if(act==='study-copy'||act==='study-download'){
+  if(!active||!studyPreview||safety(active)!=='clear'||![2,3].includes(step))return;
+  const prompt=$('#study-prompt').value||studyPrompt(active,{intent:studyIntent,currentKey:step===2?trials[trialIndex]?.key:''});
+  if(!prompt||!confirm('Confirma que has revisado la consulta y que solo contiene un caso ficticio o irreversiblemente anonimizado. No incluyas datos clínicos reales identificables. ¿Continuar?'))return;
+  if(act==='study-download'){downloadText(prompt,'consulta-didactica-msilab.txt','text/plain;charset=utf-8');return}
+  try{await navigator.clipboard.writeText(prompt);toast('Consulta copiada. Abre tu GPT y pégala.')}catch{$('#study-prompt')?.select?.();toast('No se pudo copiar automáticamente. Selecciona el texto y cópialo manualmente.')}return;
  }
  if(act==='exam-mode'){
   if(!active||mod.region!=='lumbar'||safety(active)!=='clear'||!Object.hasOwn(examModes,x)||step!==2)return;
@@ -411,7 +371,7 @@ document.addEventListener('click',async e=>{
  }
  if(act==='create')return create(x);if(act==='protocolregion'&&Object.hasOwn(modules,x)){protocolRegion=x;render();return}if(act==='open')return openCase(x);
  if(['home','new','history','protocol','settings'].includes(act)){if(act==='history'&&location.hash==='#case'&&active){selectedPatient=patientCode(active);patientQuery='';}pendingPatient='';return go(act);}
- if(act==='step'){if(step===2&&Number(x)!==2&&(draftMod.dirs.length||draftMod.outcome||draftMod.quality||draftMod.note||draftMod.pain)){if(!confirm('Hay una modificación sin guardar. ¿Descartar el borrador?'))return;resetDraft()}const previous=step;step=Number(x);if(step===2&&safety(active)!=='clear')step=1;else if(step===2&&previous!==2&&isGuided(active)&&!Object.values(active.results||{}).some(r=>r.status)){const p=guidedPlan(active);if(p.next.length)trialIndex=trials.findIndex(t=>t.key===p.next[0].key);}render();window.scrollTo(0,0);return}
+ if(act==='step'){if(step===2&&Number(x)!==2&&(draftMod.dirs.length||draftMod.outcome||draftMod.quality||draftMod.note||draftMod.pain)){if(!confirm('Hay una modificación sin guardar. ¿Descartar el borrador?'))return;resetDraft()}const previous=step;step=Number(x);if(step!==previous)studyPreview=false;if(step===2&&safety(active)!=='clear')step=1;else if(step===2&&previous!==2&&isGuided(active)&&!Object.values(active.results||{}).some(r=>r.status)){const p=guidedPlan(active);if(p.next.length)trialIndex=trials.findIndex(t=>t.key===p.next[0].key);}render();window.scrollTo(0,0);return}
  if(act==='side'){if(!active||mod.region==='lumbar'||!['D','I'].includes(x)||active.side===x)return;if(Object.keys(active.results).length){toast('Crea una nueva valoración para explorar el otro lado.');return}active.side=x;active.authorized=false;active.flags={};save();render();return}
  if(act==='mode'){if(active.mode!==x&&Object.keys(active.results).length&&!confirm('Cambiar el contexto puede modificar la interpretación de hallazgos ya registrados. ¿Continuar?'))return;setCase('mode',x);resetDraft();render();return}
  if(act==='flag'){if(!active||!flags.some(f=>f.id===x)||!['no','yes','unknown'].includes(y))return;active.flags[x]=y;save();render();return}
@@ -475,7 +435,7 @@ try{db=await dbp;records=await read()}catch(e){loadError=true;console.error(e)}
 render();
 setupMedia();
 loadMedia(render);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.warn);
 
 function closeInfo(except=null){document.querySelectorAll('.info-wrap[data-open="true"]').forEach(w=>{if(w!==except){w.dataset.open='false';w.querySelector('[data-info]').setAttribute('aria-expanded','false')}})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(b){const w=b.closest('.info-wrap'),open=w.dataset.open!=='true';closeInfo(w);w.dataset.open=String(open);b.setAttribute('aria-expanded',String(open));if(!open)b.blur();return}if(!e.target.closest('.info-wrap'))closeInfo()});

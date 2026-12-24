@@ -4,6 +4,28 @@ import {editionSection,englishLumbarPatterns} from './editions.js';
 import {moduleFor} from './modules.js';
 import {validTrial,getRetests,symptoms,retests,retestQualities,historyResponses} from './protocol.js';
 import {lumbarSource,patternPages} from './lumbar-source.js';
+import {guidedPlan,examMode} from './guided.js';
+import {bookCueOptions,canCompare,comparisonKinds,contrasts,canMeasure,validDegrees} from './record-extras.js';
+export const studyIntents={
+ next:{label:'Siguiente prueba',question:'Revisa qué hipótesis compiten y propone un máximo de tres comprobaciones pendientes que aporten información diferencial; explica qué hallazgo esperaría cada hipótesis, qué lo debilitaría y cómo decidir si parar.'},
+ interpret:{label:'Interpretación',question:'Contrasta la hipótesis del motor con los hallazgos, retests y alternativas. Explica qué apoya y qué debilita cada hipótesis; no fuerces una etiqueta.'},
+ anatomy:{label:'Anatomía y biomecánica',question:'Explica los mecanismos biomecánicos y las estructuras plausiblemente implicadas: contribuciones musculares, movilidad relativa, coordinación y cargas. Distingue mecanismos plausibles de lesiones demostradas; señala cómo contrastarlos.'},
+ source:{label:'Fidelidad a Sahrmann',question:'Contrasta los criterios y pruebas registrados con la edición original de Sahrmann (2002), identifica desacuerdos con el motor, distingue adaptación de criterios publicados y cita solo pasajes recuperados.'}
+};
+const GPT_KEY='msilab-private-gpt-link-v1';
+export function normalizeGptUrl(value){
+ const v=String(value||'').trim();if(!v)return '';
+ let u;try{u=new URL(v)}catch{throw Error('Pega el enlace de tu GPT privado.')}
+ if(u.origin!=='https://chatgpt.com'||u.username||u.password||!/^\/g\/g-[A-Za-z0-9-]+\/?$/.test(u.pathname))throw Error('El enlace debe ser https://chatgpt.com/g/g-…');
+ return u.origin+u.pathname.replace(/\/$/,'');
+}
+export function readGptUrl(storage=globalThis.localStorage){try{return normalizeGptUrl(storage?.getItem(GPT_KEY))}catch{return ''}}
+export function saveGptUrl(url,storage=globalThis.localStorage){const v=normalizeGptUrl(url);if(!storage)throw Error('No se pudo acceder al almacenamiento local.');if(v)storage.setItem(GPT_KEY,v);else storage.removeItem(GPT_KEY);return v;}
+const labels=(map,v)=>Object.hasOwn(map,v)?map[v]:undefined;
+const distribution={same:'Sin cambio de zona',proximal:'Más proximal',distal:'Más distal',different:'Síntoma distinto',unknown:'No determinado'};
+const after={baseline:'Regresa a basal',persistent:'Persiste el cambio',gone:'Desaparece',unknown:'No determinado'};
+const timing={early:'Inicio',mid:'Mitad',late:'Final',unknown:'No interpretable'};
+
 export const bibliography=[
  {id:'sahrmann',title:'Shirley Sahrmann · Diagnosis and Treatment of Movement Impairment Syndromes (Mosby, 2002); traducción española 2005',role:'Edición inglesa original aportada: cap. 3, apéndice pp. 110–119; caps. 4–6. Mapeo de pruebas existente basado en la traducción española.',status:'Referencias del motor'},
  {id:'neumann',title:'Donald Neumann · Kinesiology of the Musculoskeletal System (2010)',role:'Anatomía funcional, cinemática y función muscular; consulta complementaria.',status:'Pendiente de indexación privada'},
@@ -14,20 +36,57 @@ export const bibliography=[
  {id:'manual',title:'Manual de exploración física del aparato locomotor (archivo aportado)',role:'Exploración clínica complementaria; interpretar pruebas según sus límites.',status:'Pendiente de indexación privada'},
  {id:'hombro',title:'Presentación Hombro · Máster ULE (2018)',role:'Material complementario sobre hombro deportivo; no sustituye los criterios MSI.',status:'Pendiente de indexación privada'}
 ];
-// Data allowlist; never export date, code, id, context, notes, photos, free text, comparisons or flags.
-export function studyDraft(c){
+// Allowlist; no code, id, date, photo, text libre, notes, flags or exact measurements sent.
+// This is a minimised study export, not guaranteed anonymisation.
+export function studyDraft(c,{currentKey=''}={}){
  const m=moduleFor(c);
  if(m.safety(c)!=='clear')return null;
  const e=m.evaluate(c),trials=m.trialsFor?.(c)||m.trials,results=c.results||{};
  const entries=trials.flatMap(t=>{
   const r=results[t.key];if(!r||r.status!=='done'||!validTrial(t,r))return [];
-  const observed=r.obs.map(d=>m.directions[d]||({N:'Sin alteración aparente',U:'No interpretable'}[d]||'')).filter(Boolean);
-  return [{prueba:t.name,lado:['D','I'].includes(t.side)?t.side:['D','I'].includes(c.side)?c.side:null,observacion:observed,base:['direct','proxy','unknown'].includes(r.obsBasis)?r.obsBasis:'unknown',sintoma:symptoms[r.symptom],retests:getRetests(r).map(x=>({correcciones:x.dirs.map(d=>m.directions[d]),respuesta:retests[x.outcome],comparabilidad:retestQualities[x.quality||'unknown']})),referencia:'Sahrmann, ed. española 2005, pp. '+(m.region==='lumbar'?lumbarSource[t.id]?.pages||t.ref:t.ref)+'; ed. inglesa 2002, sección cap. 6 pp. '+editionSection(m.region).exam+' (sin correspondencia exacta de esta prueba)'}];
+  const observed=r.obs.map(d=>labels(m.directions,d)||({N:'Sin alteración aparente',U:'No interpretable'}[d]||'')).filter(Boolean);
+  const cues=(bookCueOptions(m.region,t)?.items||[]).filter(x=>Array.isArray(r.bookCues)&&r.bookCues.includes(x.split('|')[0])).map(x=>x.split('|')[1]);
+  return [{prueba:t.name,lado:['D','I'].includes(t.side)?t.side:['D','I'].includes(c.side)?c.side:null,observacion:observed,
+   base:['direct','proxy','unknown'].includes(r.obsBasis)?r.obsBasis:'unknown',sintoma:labels(symptoms,r.symptom),
+   sintoma_confirmado_presente:r.symptom==='same'?r.symptomPresent===true:undefined,
+   distribucion:labels(distribution,r.distribution),tras_gesto:labels(after,r.after),momento:labels(timing,r.timing),hallazgos_especificos:cues,
+   retests:getRetests(r).map(x=>({correcciones:x.dirs.map(d=>labels(m.directions,d)).filter(Boolean),respuesta:labels(retests,x.outcome),comparabilidad:labels(retestQualities,x.quality||'unknown')})),
+   referencia:'Sahrmann, ed. española 2005, pp. '+(m.region==='lumbar'?lumbarSource[t.id]?.pages||t.ref:t.ref)+'; ed. inglesa 2002, sección cap. 6 pp. '+editionSection(m.region).exam+' (sin correspondencia exacta de esta prueba)'}];
  });
- const history=m.historyItems.filter(([k])=>Object.hasOwn(historyResponses,c.history?.[k])).map(([k,n])=>({actividad:n,respuesta:historyResponses[c.history[k]]}));
- return {region:m.name,modo:c.mode==='asymptomatic'?'Descriptivo sin síntomas':'Con síntomas habituales',historia_estructurada:history,pruebas_documentadas:entries,omitidas:trials.filter(t=>results[t.key]?.status==='skip').length,pendientes_o_incompletas:trials.filter(t=>!validTrial(t,results[t.key])).length,hipotesis_del_motor:e.label,referencia_hipotesis:m.region==='lumbar'&&e.pattern?'Sahrmann, ed. inglesa 2002, apéndice pp. '+englishLumbarPatterns[e.pattern]?.appendix+'; ed. española 2005 pp. '+patternPages[e.pattern]:null};
+ const history=m.historyItems.filter(([k])=>Object.hasOwn(historyResponses,c.history?.[k])).map(([k,n])=>({actividad:n,respuesta:labels(historyResponses,c.history[k])}));
+ // Only categorical bilateral observations; avoid exact ROM values or free text.
+ const asymmetries=m.tests.flatMap(t=>{
+  if(!canCompare(m.region,t))return [];
+  const group=c.comparisons?.[t.id];if(!group||typeof group!=='object')return [];
+  return Object.entries(comparisonKinds(t)).flatMap(([k,name])=>{
+   const r=group[k];if(!r)return [];
+   const categorical=labels(contrasts,r.contrast);
+   const measured=canMeasure(t)&&['D','I'].every(s=>r[s]!==undefined&&r[s]!==''&&validDegrees(r[s]));
+   const relative=measured?(Number(r.D)>Number(r.I)?'D > I':Number(r.D)<Number(r.I)?'I > D':'D = I'):undefined;
+   return categorical||relative?[{prueba:t.name,movimiento:name,contraste:categorical,comparacion_medida:relative}]:[];
+  });
+ });
+ const hasAdverse=trials.some(t=>{const r=results[t.key];return r?.status==='done'&&(getRetests(r).some(x=>x?.outcome==='worse')||r.symptom==='worse'&&r.after==='persistent'||['distal','different'].includes(r.distribution))});
+ const plan=m.region==='lumbar'&&examMode(c)!=='full'?guidedPlan(c,{currentKey,evaluateResult:e}):null;
+ const current=trials.find(t=>t.key===currentKey);
+ const pending=trials.filter(t=>!t.legacy&&!t.documentary&&results[t.key]?.status!=='skip'&&!validTrial(t,results[t.key])).map(t=>({prueba:t.name,lado:t.side||(['D','I'].includes(c.side)?c.side:null)}));
+ return {region:m.name,modo:c.mode==='asymptomatic'?'Descriptivo sin síntomas':'Con síntomas habituales',
+  control_de_seguridad:'Comprobación local registrada, no descarta patología.',
+  requiere_revision_por_respuesta_adversa:hasAdverse,
+  prueba_actual:current?{prueba:current.name,lado:current.side||(['D','I'].includes(c.side)?c.side:null)}:null,
+  historia_estructurada:history,pruebas_documentadas:entries,asimetria_categorica:asymmetries,
+  omitidas:trials.filter(t=>results[t.key]?.status==='skip').length,
+  pendientes_o_incompletas:trials.filter(t=>!validTrial(t,results[t.key])).length,
+  catalogo_pendiente:pending,
+  sugerencias_del_motor:plan?{estado:plan.status,razon:plan.reason,propuestas:hasAdverse?[]:plan.next.map(t=>({prueba:t.name,razon:t.reason,ref:t.ref}))}:null,
+  hipotesis_del_motor:e.label,estado_del_motor:e.kind,hipotesis_alternativas:Array.isArray(e.eligible)?e.eligible.map(k=>labels(m.patterns,k)).filter(Boolean):[],
+  referencia_hipotesis:m.region==='lumbar'&&e.pattern?'Sahrmann, ed. inglesa 2002, apéndice pp. '+englishLumbarPatterns[e.pattern]?.appendix+'; ed. española 2005 pp. '+patternPages[e.pattern]:null};
 }
-export function studyPrompt(c){
- const d=studyDraft(c);if(!d)return null;
- return 'CASO DIDÁCTICO: solo utilizar con datos ficticios o irreversiblemente anonimizados.\nConsulta los textos a los que tengas acceso autorizado, sin inventar citas ni atribuciones. Separa la observación, las hipótesis funcionales MSI y explicaciones biomecánicas alternativas; no identifiques una estructura lesionada sin evidencia. Contrasta qué datos faltan, propón como máximo tres cuestiones de exploración a revisar por el evaluador y explica su aportación diferencial. No interpretes pruebas omitidas o pendientes como negativas, ni cambies las conclusiones de seguridad. Las referencias de otras obras son una guía de búsqueda, no evidencias ya comprobadas.\n\n'+JSON.stringify(d,null,2)+'\n\nBibliografía a consultar (las fuentes pueden no estar disponibles en el asistente externo):\n'+bibliography.map(x=>'- '+x.title+': '+x.role).join('\n');
+export function studyPrompt(c,{intent='interpret',currentKey=''}={}){
+ const d=studyDraft(c,{currentKey});if(!d)return null;
+ const q=studyIntents[intent]||studyIntents.interpret;
+ return 'CONSULTA DIDÁCTICA MSI LAB: solo utilizar con datos ficticios o irreversiblemente anonimizados.\n'+
+ 'Objetivo: '+q.label+'. '+q.question+'\n'+
+ 'Consulta los textos a los que tengas acceso autorizado, distingue la edición inglesa 2002 y la española 2005. No inventes citas ni atribuciones. Separa observaciones registradas, hipótesis MSI, discordancias, explicaciones biomecánicas alternativas y lo que no se sabe. Si una fuente no es recuperable, dilo. La etiqueta del motor es una hipótesis experimental, no una referencia clínica ni una conclusión obligatoria. No interpretes pruebas omitidas o pendientes como negativas. Si hay una respuesta adversa, persistente, distal o diferente, prioriza revisión de seguridad/tolerancia: no sugieras repetir maniobras ni avanzar. En ausencia de síntomas no asignes un síndrome doloroso. Nunca identifiques una estructura lesionada por inferencia aislada. No modifiques el registro ni las decisiones de seguridad. Las propuestas son para revisión profesional.\n\n'+
+ JSON.stringify(d,null,2)+'\n\nBibliografía a consultar (verifica la disponibilidad de cada fuente, no presupongas acceso):\n'+bibliography.map(x=>'- '+x.title+': '+x.role).join('\n');
 }

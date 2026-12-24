@@ -113,6 +113,5 @@
 .exam-modes{margin:0 0 14px}.guide-progress{margin:10px 0 14px}.guide-aside{display:flex;flex-direction:column;gap:14px;min-width:0;align-self:start}.guide-card .report-entry{padding:10px 0}.guide-card .note{font-size:.875rem}.guide-card .row{gap:8px}.guide-catalog summary{font-weight:650;cursor:pointer}.guide-catalog .test-index{width:100%;text-align:left}.patient-panel .patient-selected{margin-top:14px}.patient-panel input[type=search]{width:100%;margin-bottom:8px}.patient-panel .patient-results{max-height:430px;overflow:auto}.patient-panel .record{gap:10px}.patient-panel .record strong{overflow-wrap:anywhere}.patient-panel .patient-selected h3{margin:0}.patient-panel .record button{flex-shrink:0}.patient-panel .note{margin-top:8px}.guide-card h3,.patient-panel h2{margin-bottom:0}
 @media(max-width:900px){.guide-aside{width:100%}.guide-card .report-entry{align-items:flex-start}}
 
-/* Private directory connection, visually secondary to patient search. */
-.drive-panel{border:1px solid var(--line,#dce4df);background:#f5f8f6;padding:14px;border-radius:12px;margin:12px 0 18px}
-.drive-panel .row{gap:8px}.drive-panel p{margin:8px 0}.drive-panel details{margin-top:12px}.drive-panel input{margin-bottom:8px}.drive-panel .banner{padding:9px 12px}.drive-panel .row button{margin:0}
+/* Private-GPT bridge (not an embedded model). */
+.study-card{scroll-margin:20px}.study-preview{margin-top:12px}.study-preview textarea{width:100%;min-height:180px;font-family:inherit;font-size:.88rem;line-height:1.55}.study-preview .row{margin-top:12px}.button-link{display:inline-flex;align-items:center;text-decoration:none;padding:10px 15px;border:1px solid #c7d7d0;border-radius:10px;color:#164b42;font-weight:650;background:#fff}.button-link:hover{background:#e8f4ec}
